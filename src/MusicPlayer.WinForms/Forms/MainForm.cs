@@ -49,7 +49,7 @@ public partial class MainForm : Form
     private void MenuHelpAbout_Click(object? sender, EventArgs e)
     {
         MessageBox.Show(
-            "音乐播放器 v1.0\n基于 WinForms 原生框架构建\n支持网易云音乐搜索、播放、下载\n\n快捷键:\nEnter 播放/重新播放\nCtrl+Enter 查看歌词\nSpace 暂停/继续\n← → 快退/快进 5秒",
+            "音乐播放器 v1.0\n基于 WinForms 原生框架构建\n支持多平台音乐搜索、播放、下载\n\n快捷键:\nEnter 播放/重新播放\nCtrl+Enter 查看歌词\nSpace 暂停/继续\nCtrl+← → 快退/快进 5秒\nCtrl+↑ ↓ 音量加减",
             "关于",
             MessageBoxButtons.OK,
             MessageBoxIcon.Information);
@@ -66,28 +66,28 @@ public partial class MainForm : Form
             return true;
         }
         // ← — 快退 5 秒
-        if (keyData == Keys.Left && _audioReader != null)
+        if (keyData == (Keys.Control | Keys.Left) && _audioReader != null)
         {
             var newVal = Math.Max(0, trackProgressValue - 5);
             SeekTo(newVal);
             return true;
         }
         // → — 快进 5 秒
-        if (keyData == Keys.Right && _audioReader != null)
+        if (keyData == (Keys.Control | Keys.Right) && _audioReader != null)
         {
             var newVal = Math.Min(_audioReader.TotalTime.TotalSeconds, trackProgressValue + 5);
             SeekTo((int)newVal);
             return true;
         }
         // ↑ — 音量增大
-        if (keyData == Keys.Up && _waveOut != null)
+        if (keyData == (Keys.Control | Keys.Up) && _waveOut != null)
         {
             _waveOut.Volume = Math.Min(1.0f, _waveOut.Volume + 0.1f);
             lblStatus.Text = $"音量: {(int)(_waveOut.Volume * 100)}%";
             return true;
         }
         // ↓ — 音量减小
-        if (keyData == Keys.Down && _waveOut != null)
+        if (keyData == (Keys.Control | Keys.Down) && _waveOut != null)
         {
             _waveOut.Volume = Math.Max(0f, _waveOut.Volume - 0.1f);
             lblStatus.Text = $"音量: {(int)(_waveOut.Volume * 100)}%";
