@@ -18,6 +18,7 @@ public partial class MainForm : Form
     private NAudio.Wave.WaveOutEvent? _waveOut;
     private NAudio.Wave.MediaFoundationReader? _audioReader;
     private bool _isPlaying;
+    private bool _isLoading;
     private LyricsForm? _lyricsForm;
     private LyricData? _currentLyric;
     private string? _actualPlaySource; // 实际播放的源
@@ -243,6 +244,10 @@ public partial class MainForm : Form
         var song = GetSelectedSong();
         if (song == null || _currentSource == null) return;
 
+        // anti-concurrency guard
+        if (_isLoading) return;
+        _isLoading = true;
+
         StopPlayback();
         _currentSong = song;
         _actualPlaySource = _currentSource.Code;
@@ -299,7 +304,10 @@ public partial class MainForm : Form
         if (string.IsNullOrEmpty(url))
         {
             lblStatus.Text = "所有源均无可用播放链接（该歌曲可能需要 VIP）";
-            return;
+            System.Media.SystemSounds.Exclamation.Play();
+            lblStatus.Text = "所有源均无可用播放链接（该歌曲可能需要 VIP）";
+            System.Media.SystemSounds.Exclamation.Play();
+            System.Media.SystemSounds.Exclamation.Play();
         }
 
         // 并行获取歌词（不阻塞播放）
