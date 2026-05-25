@@ -85,12 +85,6 @@ public class KuwoMusicService : IMusicSource, IDisposable
         };
     }
 
-    private static string ExtractJson(string jsonp)
-    {
-        // 酷我返回格式: callback({...}) 或直接 {...}
-        var match = Regex.Match(jsonp, @"[{(].*", RegexOptions.Singleline);
-        return match.Success ? match.Value : jsonp;
-    }
 
     // ========== 获取播放链接 ==========
 

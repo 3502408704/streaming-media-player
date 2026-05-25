@@ -21,6 +21,8 @@ public partial class MainForm : Form
     private string? _tempFile;
     private LyricsForm? _lyricsForm;
     private LyricData? _currentLyric;
+    private string? _actualPlaySource; // 实际播放的源
+
 
     public MainForm()
     {
@@ -242,39 +244,85 @@ public partial class MainForm : Form
         var song = GetSelectedSong();
         if (song == null || _currentSource == null) return;
 
-        bool isSameSong = _currentSong != null && _currentSong.SongId == song.SongId;
-        
         StopPlayback();
-        
         _currentSong = song;
+        _actualPlaySource = _currentSource.Code;
+
         lblStatus.Text = "获取播放地址...";
 
-        try
-        {
-            var url = await _currentSource.GetSongUrlAsync(song.SongId, "320k");
-            if (string.IsNullOrEmpty(url))
-            {
-                lblStatus.Text = "获取播放地址失败（该源可能需要登录 Cookie）";
-                return;
-            }
+        // 先尝试当前源
+        var url = await TryGetUrlFromSource(_currentSource, song.SongId);
+        var source = _currentSource;
 
+        // 如果当前源失败，遍历其他源
+        if (string.IsNullOrEmpty(url))
+        {
+            lblStatus.Text = "当前源无可用链接，正在尝试其他源...";
+            
+            foreach (var otherSource in _sourceManager.GetAllSources())
+            {
+                if (otherSource.Code == _currentSource.Code) continue;
+                
+                // 在其他源搜索同一首歌
+                try
+                {
+                    var searchResult = await otherSource.SearchAsync(song.SongName + " " + song.ArtistName, 1, 5);
+                    var match = searchResult.Songs.FirstOrDefault(s =>
+                        s.SongName.Contains(song.SongName, StringComparison.OrdinalIgnoreCase) &&
+                        (string.IsNullOrEmpty(song.ArtistName) || s.ArtistName.Contains(song.ArtistName, StringComparison.OrdinalIgnoreCase)));
+
+                    if (match != null)
+                    {
+                        url = await TryGetUrlFromSource(otherSource, match.SongId);
+                        if (!string.IsNullOrEmpty(url))
+                        {
+                            source = otherSource;
+                            _actualPlaySource = otherSource.Code;
+                            break;
+                        }
+                    }
+                }
+                catch
+                {
+                    continue;
+                }
+            }
+        }
+
+        if (string.IsNullOrEmpty(url))
+        {
+            lblStatus.Text = "所有源均无可用播放链接（该歌曲可能需要 VIP）";
+            return;
+        }
+
+        // 获取歌词（优先当前源，失败则用实际源）
+        _currentLyric = await source.GetLyricAsync(song.SongId);
+        if (_currentLyric == null && source.Code != _currentSource.Code)
             _currentLyric = await _currentSource.GetLyricAsync(song.SongId);
 
-            lblStatus.Text = "正在缓冲...";
-            
-            _tempFile = Path.GetTempFileName() + ".mp3";
-            using (var client = new HttpClient())
-            {
-                var data = await client.GetByteArrayAsync(url);
-                await File.WriteAllBytesAsync(_tempFile, data);
-            }
-
-            PlayFromFile(_tempFile);
-            lblStatus.Text = $"正在播放: {song.SongName}";
-        }
-        catch (Exception ex)
+        lblStatus.Text = "正在缓冲...";
+        
+        _tempFile = Path.GetTempFileName() + ".mp3";
+        using (var client = new HttpClient())
         {
-            lblStatus.Text = $"播放失败: {ex.Message}";
+            var data = await client.GetByteArrayAsync(url);
+            await File.WriteAllBytesAsync(_tempFile, data);
+        }
+
+        PlayFromFile(_tempFile);
+        var sourceName = _sourceManager.GetSource(_actualPlaySource ?? "")?.Name ?? "";
+        lblStatus.Text = $"正在播放: {song.SongName} ({sourceName})";
+    }
+
+    private async Task<string?> TryGetUrlFromSource(IMusicSource source, long songId)
+    {
+        try
+        {
+            return await source.GetSongUrlAsync(songId, "320k");
+        }
+        catch
+        {
+            return null;
         }
     }
 
