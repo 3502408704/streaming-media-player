@@ -20,17 +20,11 @@ partial class MainForm
     private System.Windows.Forms.ColumnHeader colDuration;
     private System.Windows.Forms.StatusStrip statusStrip;
     private System.Windows.Forms.ToolStripStatusLabel lblStatus;
-    private System.Windows.Forms.Panel playerPanel;
-    private System.Windows.Forms.Button btnPlay;
-    private System.Windows.Forms.Button btnPause;
-    private System.Windows.Forms.Button btnStop;
-    private System.Windows.Forms.Button btnDownload;
-    private System.Windows.Forms.TrackBar trackProgress;
-    private System.Windows.Forms.Label lblTime;
-    private System.Windows.Forms.Label lblSongInfo;
-    private System.Windows.Forms.Panel lyricPanel;
-    private System.Windows.Forms.ListBox lstLyric;
-    private System.Windows.Forms.Timer timerProgress;
+    private System.Windows.Forms.ContextMenuStrip songContextMenu;
+    private System.Windows.Forms.ToolStripMenuItem ctxPlay;
+    private System.Windows.Forms.ToolStripMenuItem ctxDownload;
+    private System.Windows.Forms.ToolStripMenuItem ctxLyrics;
+    private System.Windows.Forms.ToolStripSeparator ctxSep1;
 
     protected override void Dispose(bool disposing)
     {
@@ -43,7 +37,7 @@ partial class MainForm
     {
         components = new System.ComponentModel.Container();
         
-        // MenuStrip — MainMenu/MenuItem 在 .NET 8 中已移除，使用 MenuStrip
+        // MenuStrip
         mainMenu = new System.Windows.Forms.MenuStrip();
         mainMenu.AccessibleName = "菜单";
         
@@ -74,6 +68,29 @@ partial class MainForm
         lblStatus.Text = "就绪";
         lblStatus.AccessibleName = "状态";
         statusStrip.Items.Add(lblStatus);
+
+        // ContextMenuStrip
+        songContextMenu = new System.Windows.Forms.ContextMenuStrip();
+        songContextMenu.AccessibleName = "歌曲操作";
+        
+        ctxPlay = new System.Windows.Forms.ToolStripMenuItem();
+        ctxPlay.Text = "播放(&P)";
+        ctxPlay.Click += CtxPlay_Click;
+        
+        ctxDownload = new System.Windows.Forms.ToolStripMenuItem();
+        ctxDownload.Text = "下载(&D)";
+        ctxDownload.Click += CtxDownload_Click;
+        
+        ctxLyrics = new System.Windows.Forms.ToolStripMenuItem();
+        ctxLyrics.Text = "查看歌词(&L)";
+        ctxLyrics.Click += CtxLyrics_Click;
+        
+        ctxSep1 = new System.Windows.Forms.ToolStripSeparator();
+        
+        songContextMenu.Items.Add(ctxPlay);
+        songContextMenu.Items.Add(ctxDownload);
+        songContextMenu.Items.Add(ctxSep1);
+        songContextMenu.Items.Add(ctxLyrics);
 
         // 顶部搜索面板
         topPanel = new System.Windows.Forms.Panel();
@@ -117,6 +134,7 @@ partial class MainForm
         lstSongs.MultiSelect = false;
         lstSongs.TabIndex = 3;
         lstSongs.AccessibleName = "歌曲列表";
+        lstSongs.ContextMenuStrip = songContextMenu;
         
         colIndex = new ColumnHeader();
         colIndex.Text = "#";
@@ -147,133 +165,29 @@ partial class MainForm
         lstSongs.DoubleClick += LstSongs_DoubleClick;
         lstSongs.KeyDown += LstSongs_KeyDown;
         
-        // 播放控制面板
-        playerPanel = new System.Windows.Forms.Panel();
-        playerPanel.TabStop = false;
-        playerPanel.AccessibleName = "播放控制";
-        playerPanel.Dock = DockStyle.Bottom;
-        playerPanel.Height = 80;
-        
-        btnPlay = new System.Windows.Forms.Button();
-        btnPlay.Text = "▶ 播放";
-        btnPlay.TabIndex = 10;
-        btnPlay.AccessibleName = "播放";
-        btnPlay.Location = new System.Drawing.Point(12, 10);
-        btnPlay.Size = new System.Drawing.Size(80, 30);
-        btnPlay.Click += BtnPlay_Click;
-        
-        btnPause = new System.Windows.Forms.Button();
-        btnPause.Text = "⏸ 暂停";
-        btnPause.TabIndex = 11;
-        btnPause.AccessibleName = "暂停";
-        btnPause.Location = new System.Drawing.Point(98, 10);
-        btnPause.Size = new System.Drawing.Size(80, 30);
-        btnPause.Enabled = false;
-        btnPause.Click += BtnPause_Click;
-        
-        btnStop = new System.Windows.Forms.Button();
-        btnStop.Text = "■ 停止";
-        btnStop.TabIndex = 12;
-        btnStop.AccessibleName = "停止";
-        btnStop.Location = new System.Drawing.Point(184, 10);
-        btnStop.Size = new System.Drawing.Size(80, 30);
-        btnStop.Enabled = false;
-        btnStop.Click += BtnStop_Click;
-        
-        btnDownload = new System.Windows.Forms.Button();
-        btnDownload.Text = "⬇ 下载";
-        btnDownload.TabIndex = 13;
-        btnDownload.AccessibleName = "下载选中歌曲";
-        btnDownload.Location = new System.Drawing.Point(270, 10);
-        btnDownload.Size = new System.Drawing.Size(80, 30);
-        btnDownload.Click += BtnDownload_Click;
-        
-        lblSongInfo = new System.Windows.Forms.Label();
-        lblSongInfo.Text = "未选择歌曲";
-        lblSongInfo.AutoSize = false;
-        lblSongInfo.Location = new System.Drawing.Point(12, 45);
-        lblSongInfo.Size = new System.Drawing.Size(400, 16);
-        lblSongInfo.AccessibleName = "当前歌曲信息";
-        lblSongInfo.TabStop = false;
-        
-        trackProgress = new System.Windows.Forms.TrackBar();
-        trackProgress.TabIndex = 14;
-        trackProgress.AccessibleName = "播放进度";
-        trackProgress.Location = new System.Drawing.Point(360, 14);
-        trackProgress.Size = new System.Drawing.Size(400, 45);
-        trackProgress.TickStyle = TickStyle.None;
-        trackProgress.ValueChanged += TrackProgress_ValueChanged;
-        
-        lblTime = new System.Windows.Forms.Label();
-        lblTime.Text = "00:00 / 00:00";
-        lblTime.AutoSize = false;
-        lblTime.Location = new System.Drawing.Point(770, 14);
-        lblTime.Size = new System.Drawing.Size(100, 20);
-        lblTime.TextAlign = ContentAlignment.MiddleLeft;
-        lblTime.AccessibleName = "播放时间";
-        lblTime.TabStop = false;
-        
-        playerPanel.Controls.Add(btnPlay);
-        playerPanel.Controls.Add(btnPause);
-        playerPanel.Controls.Add(btnStop);
-        playerPanel.Controls.Add(btnDownload);
-        playerPanel.Controls.Add(lblSongInfo);
-        playerPanel.Controls.Add(trackProgress);
-        playerPanel.Controls.Add(lblTime);
-        
-        // 歌词面板
-        lyricPanel = new System.Windows.Forms.Panel();
-        lyricPanel.TabStop = false;
-        lyricPanel.AccessibleName = "歌词区域";
-        
-        lstLyric = new System.Windows.Forms.ListBox();
-        lstLyric.TabIndex = 20;
-        lstLyric.AccessibleName = "歌词";
-        lstLyric.Dock = DockStyle.Fill;
-        lstLyric.IntegralHeight = false;
-        lstLyric.SelectionMode = SelectionMode.One;
-        
-        lyricPanel.Controls.Add(lstLyric);
-        lyricPanel.Dock = DockStyle.Right;
-        lyricPanel.Width = 300;
-        
-        // Progress Timer
-        timerProgress = new System.Windows.Forms.Timer(components);
-        timerProgress.Interval = 500;
-        timerProgress.Tick += TimerProgress_Tick;
-        
         // MainForm
         this.AccessibleName = "播放器";
+        this.KeyPreview = true;
         this.MainMenuStrip = mainMenu;
         this.Controls.Add(mainMenu);
         this.Controls.Add(lstSongs);
-        this.Controls.Add(lyricPanel);
         this.Controls.Add(topPanel);
         this.Controls.Add(statusStrip);
-        this.Controls.Add(playerPanel);
         
         topPanel.Dock = DockStyle.Top;
         lstSongs.Dock = DockStyle.Fill;
-        playerPanel.Dock = DockStyle.Bottom;
-        lyricPanel.Dock = DockStyle.Right;
         statusStrip.Dock = DockStyle.Bottom;
         
         topPanel.SendToBack();
         lstSongs.BringToFront();
         
         this.Text = "音乐播放器";
-        this.Size = new System.Drawing.Size(1200, 700);
-        this.MinimumSize = new System.Drawing.Size(900, 500);
+        this.Size = new System.Drawing.Size(900, 600);
+        this.MinimumSize = new System.Drawing.Size(600, 400);
         
         cboSource.TabIndex = 0;
         txtSearch.TabIndex = 1;
         btnSearch.TabIndex = 2;
         lstSongs.TabIndex = 3;
-        btnPlay.TabIndex = 10;
-        btnPause.TabIndex = 11;
-        btnStop.TabIndex = 12;
-        btnDownload.TabIndex = 13;
-        trackProgress.TabIndex = 14;
-        lstLyric.TabIndex = 20;
     }
 }
