@@ -41,10 +41,31 @@ public partial class MainForm : Form
         txtSearch.KeyDown += (_, e) =>
         {
             if (e.KeyCode == Keys.Enter)
+        {
+            e.SuppressKeyPress = true;
+            if (lstSongs.SelectedItems.Count > 0)
             {
-                e.SuppressKeyPress = true;
-                btnSearch.PerformClick();
+                var song = GetSelectedSong();
+                if (song == null) return;
+
+                // 同一首歌已加载 → 从头重播
+                if (_currentSong != null && _currentSong.SongId == song.SongId && _audioReader != null)
+                {
+                    _audioReader.CurrentTime = TimeSpan.Zero;
+                    if (!_isPlaying)
+                    {
+                        _waveOut?.Play();
+                        _isPlaying = true;
+                    }
+                    lblStatus.Text = $"重新播放: {_currentSong.SongName}";
+                    return;
+                }
+
+                // 不同歌曲 → 正常启动播放
+                StartPlayback();
             }
+            return;
+        }
         };
 
         cboSource.SelectedIndexChanged += (_, _) => UpdateCurrentSource();
@@ -219,7 +240,26 @@ public partial class MainForm : Form
         {
             e.SuppressKeyPress = true;
             if (lstSongs.SelectedItems.Count > 0)
+            {
+                var song = GetSelectedSong();
+                if (song == null) return;
+
+                // 同一首歌已加载 → 从头重播
+                if (_currentSong != null && _currentSong.SongId == song.SongId && _audioReader != null)
+                {
+                    _audioReader.CurrentTime = TimeSpan.Zero;
+                    if (!_isPlaying)
+                    {
+                        _waveOut?.Play();
+                        _isPlaying = true;
+                    }
+                    lblStatus.Text = $"重新播放: {_currentSong.SongName}";
+                    return;
+                }
+
+                // 不同歌曲 → 正常启动播放
                 StartPlayback();
+            }
             return;
         }
         
