@@ -16,9 +16,8 @@ public partial class MainForm : Form
     private BindingList<SongInfo> _currentSongs = new();
     private SongInfo? _currentSong;
     private NAudio.Wave.WaveOutEvent? _waveOut;
-    private NAudio.Wave.Mp3FileReader? _audioReader;
+    private NAudio.Wave.MediaFoundationReader? _audioReader;
     private bool _isPlaying;
-    private string? _tempFile;
     private LyricsForm? _lyricsForm;
     private LyricData? _currentLyric;
     private string? _actualPlaySource; // 实际播放的源
@@ -263,13 +262,21 @@ public partial class MainForm : Form
             {
                 if (otherSource.Code == _currentSource.Code) continue;
                 
-                // 在其他源搜索同一首歌
                 try
                 {
                     var searchResult = await otherSource.SearchAsync(song.SongName + " " + song.ArtistName, 1, 5);
+                    // 精确匹配
                     var match = searchResult.Songs.FirstOrDefault(s =>
-                        s.SongName.Contains(song.SongName, StringComparison.OrdinalIgnoreCase) &&
-                        (string.IsNullOrEmpty(song.ArtistName) || s.ArtistName.Contains(song.ArtistName, StringComparison.OrdinalIgnoreCase)));
+                        string.Equals(s.SongName.Trim(), song.SongName.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                        (string.IsNullOrEmpty(song.ArtistName) ||
+                         string.Equals(s.ArtistName.Trim(), song.ArtistName.Trim(), StringComparison.OrdinalIgnoreCase)));
+
+                    if (match == null)
+                    {
+                        match = searchResult.Songs.FirstOrDefault(s =>
+                            s.SongName.Trim().Contains(song.SongName.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(s.ArtistName.Trim(), song.ArtistName.Trim(), StringComparison.OrdinalIgnoreCase));
+                    }
 
                     if (match != null)
                     {
@@ -295,23 +302,41 @@ public partial class MainForm : Form
             return;
         }
 
-        // 获取歌词（优先当前源，失败则用实际源）
-        _currentLyric = await source.GetLyricAsync(song.SongId);
-        if (_currentLyric == null && source.Code != _currentSource.Code)
-            _currentLyric = await _currentSource.GetLyricAsync(song.SongId);
+        // 并行获取歌词（不阻塞播放）
+        var lyricTask = source.GetLyricAsync(song.SongId);
+        if (source.Code != _currentSource.Code)
+        {
+            var mainLyricTask = _currentSource.GetLyricAsync(song.SongId);
+            _currentLyric = await Task.WhenAny(lyricTask, mainLyricTask).Result;
+        }
+        else
+        {
+            _currentLyric = await lyricTask;
+        }
 
         lblStatus.Text = "正在缓冲...";
         
-        _tempFile = Path.GetTempFileName() + ".mp3";
-        using (var client = new HttpClient())
+        try
         {
-            var data = await client.GetByteArrayAsync(url);
-            await File.WriteAllBytesAsync(_tempFile, data);
-        }
+            // 流式播放：直接从 URL 播放，不下载完整文件
+            _audioReader = new NAudio.Wave.MediaFoundationReader(url);
+            _waveOut = new NAudio.Wave.WaveOutEvent();
+            _waveOut.Init(_audioReader);
+            _waveOut.PlaybackStopped += (_, _) =>
+            {
+                Invoke(() => OnPlaybackStopped());
+            };
 
-        PlayFromFile(_tempFile);
-        var sourceName = _sourceManager.GetSource(_actualPlaySource ?? "")?.Name ?? "";
-        lblStatus.Text = $"正在播放: {song.SongName} ({sourceName})";
+            _waveOut.Play();
+            _isPlaying = true;
+            
+            var sourceName = _sourceManager.GetSource(_actualPlaySource ?? "")?.Name ?? "";
+            lblStatus.Text = $"正在播放: {song.SongName} ({sourceName})";
+        }
+        catch (Exception ex)
+        {
+            lblStatus.Text = $"播放失败: {ex.Message}";
+        }
     }
 
     private async Task<string?> TryGetUrlFromSource(IMusicSource source, long songId)
@@ -326,26 +351,6 @@ public partial class MainForm : Form
         }
     }
 
-    private void PlayFromFile(string filePath)
-    {
-        try
-        {
-            _audioReader = new NAudio.Wave.Mp3FileReader(filePath);
-            _waveOut = new NAudio.Wave.WaveOutEvent();
-            _waveOut.Init(_audioReader);
-            _waveOut.PlaybackStopped += (_, _) =>
-            {
-                Invoke(() => OnPlaybackStopped());
-            };
-
-            _waveOut.Play();
-            _isPlaying = true;
-        }
-        catch (Exception ex)
-        {
-            lblStatus.Text = $"播放失败: {ex.Message}";
-        }
-    }
 
     private void StopPlayback()
     {
@@ -356,12 +361,6 @@ public partial class MainForm : Form
         _audioReader?.Dispose();
         _audioReader = null;
         _isPlaying = false;
-
-        if (_tempFile != null && File.Exists(_tempFile))
-        {
-            try { File.Delete(_tempFile); } catch { }
-            _tempFile = null;
-        }
     }
 
     private void OnPlaybackStopped()
