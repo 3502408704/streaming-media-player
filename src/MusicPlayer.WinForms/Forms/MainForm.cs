@@ -16,9 +16,10 @@ public partial class MainForm : Form
     private BindingList<SongInfo> _currentSongs = new();
     private SongInfo? _currentSong;
     private NAudio.Wave.WaveOutEvent? _waveOut;
-    private NAudio.Wave.MediaFoundationReader? _audioReader;
+    private NAudio.Wave.Mp3FileReader? _audioReader;
     private bool _isPlaying;
     private int _playVersion;
+    private string? _tempFile;
     private LyricsForm? _lyricsForm;
     private LyricData? _currentLyric;
     private string? _actualPlaySource; // 实际播放的源
@@ -368,7 +369,14 @@ public partial class MainForm : Form
         // 如果已经被更新的 Enter 取代，放弃这次播放
         if (thisVersion != _playVersion) return;
 
-            _audioReader = new NAudio.Wave.MediaFoundationReader(url);
+            _tempFile = System.IO.Path.GetTempFileName() + ".mp3";
+            using (var client = new System.Net.Http.HttpClient())
+            {
+                var data = await client.GetByteArrayAsync(url);
+                await System.IO.File.WriteAllBytesAsync(_tempFile, data);
+            }
+
+            _audioReader = new NAudio.Wave.Mp3FileReader(_tempFile);
             _waveOut = new NAudio.Wave.WaveOutEvent();
             _waveOut.Init(_audioReader);
             _waveOut.PlaybackStopped += (_, _) =>
@@ -414,6 +422,12 @@ public partial class MainForm : Form
         _audioReader?.Dispose();
         _audioReader = null;
         _isPlaying = false;
+
+        if (_tempFile != null && System.IO.File.Exists(_tempFile))
+        {
+            try { System.IO.File.Delete(_tempFile); } catch { }
+            _tempFile = null;
+        }
     }
 
     private void OnPlaybackStopped()
