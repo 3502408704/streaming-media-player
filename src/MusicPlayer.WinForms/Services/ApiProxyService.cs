@@ -54,83 +54,86 @@ public class ApiProxyService : IMusicSource, IDisposable
         var doc = JsonDocument.Parse(resp);
         var root = doc.RootElement;
 
-        // 兼容 success 为 boolean 或 string 的情况
+        // 兼容 success 为 boolean 或 string
         bool isSuccess = false;
         if (root.TryGetProperty("success", out var success))
         {
             if (success.ValueKind == JsonValueKind.True) isSuccess = true;
             else if (success.ValueKind == JsonValueKind.String && success.GetString() == "true") isSuccess = true;
         }
-
         if (!isSuccess)
         {
             var err = root.TryGetProperty("error", out var e) ? e.GetString() : "未知错误";
             throw new Exception(err);
         }
 
-        // 喜马拉雅特殊处理：data 下是 value 数组
-        JsonElement.ArrayEnumerator items;
-        if (_platformCode == "xmla")
-        {
-            if (!root.TryGetProperty("data", out var data) || !data.TryGetProperty("value", out var val))
-                return new SearchResult();
-            items = val.EnumerateArray();
-        }
-        else
-        {
-            if (!root.TryGetProperty("data", out var data))
-                return new SearchResult();
-            items = data.EnumerateArray();
-        }
+        // 所有平台 data 都是数组（xmla 也是数组，不是 data.value）
+        if (!root.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
+            return new SearchResult();
 
         var songs = new List<SongInfo>();
         lock (_extraCache) { _extraCache.Clear(); }
 
         int index = 0;
-        foreach (var item in items)
+        foreach (var item in data.EnumerateArray())
         {
-            var origId = item.GetProperty("id").GetString() ?? "";
+            // ID: 兼容数字和字符串
+            string? origId = null;
+            
+            // 酷狗用 hash 字段作 ID
+            if (_platformCode == "kg" && item.TryGetProperty("hash", out var hashEl))
+            {
+                origId = hashEl.GetString();
+            }
+            
+            // 其他平台用 id 字段
+            if (string.IsNullOrEmpty(origId) && item.TryGetProperty("id", out var idEl))
+            {
+                if (idEl.ValueKind == JsonValueKind.String)
+                    origId = idEl.GetString();
+                else if (idEl.ValueKind == JsonValueKind.Number)
+                    origId = idEl.GetInt64().ToString();
+            }
+            
             if (string.IsNullOrEmpty(origId)) continue;
 
-            // 生成稳定的 fakeId
             var fakeId = (long)(origId.GetHashCode() & 0x7FFFFFFF) + (index * 100000L);
             index++;
 
-            // 解析时长（秒 → 毫秒）
+            // 时长：兼容数字（含浮点）、字符串
             var durationSec = 0;
             if (item.TryGetProperty("duration", out var durEl))
             {
                 if (durEl.ValueKind == JsonValueKind.Number)
-                    durationSec = durEl.GetInt32();
+                    durationSec = (int)Math.Round(durEl.GetDouble());
                 else if (durEl.ValueKind == JsonValueKind.String)
                     int.TryParse(durEl.GetString(), out durationSec);
             }
 
-            var songName = item.GetProperty("name").GetString() ?? "";
-            var singer = item.TryGetProperty("singer", out var s) ? s.GetString() ?? "" : "";
+            var songName = item.TryGetProperty("name", out var nameEl) ? nameEl.GetString() ?? "" : "";
+            var singer = item.TryGetProperty("singer", out var singerEl) ? singerEl.GetString() ?? "" : "";
+            var album = item.TryGetProperty("album", out var albumEl) ? albumEl.GetString() ?? "" : "";
 
             // 存储额外信息
             var extra = new SongExtra { OriginalId = origId };
 
             // QQ音乐额外字段
             if (item.TryGetProperty("mid", out var midEl))
-                extra.Mid = midEl.GetString();
+                extra.Mid = midEl.ValueKind == JsonValueKind.String ? midEl.GetString() : midEl.GetInt64().ToString();
             if (item.TryGetProperty("media_mid", out var mediaMidEl))
-                extra.MediaMid = mediaMidEl.GetString();
+                extra.MediaMid = mediaMidEl.ValueKind == JsonValueKind.String ? mediaMidEl.GetString() : mediaMidEl.GetInt64().ToString();
 
             // 咪咕额外字段
             if (item.TryGetProperty("cid", out var cidEl))
-                extra.Cid = cidEl.GetString();
+                extra.Cid = cidEl.ValueKind == JsonValueKind.String ? cidEl.GetString() : cidEl.GetInt64().ToString();
             if (item.TryGetProperty("contentId", out var contentIdEl))
-                extra.ContentId = contentIdEl.GetString();
+                extra.ContentId = contentIdEl.ValueKind == JsonValueKind.String ? contentIdEl.GetString() : contentIdEl.GetInt64().ToString();
 
             // 喜马拉雅直链
             if (item.TryGetProperty("url", out var audioUrlEl))
-                extra.AudioUrl = audioUrlEl.GetString();
+                extra.AudioUrl = audioUrlEl.ValueKind == JsonValueKind.String ? audioUrlEl.GetString() : "";
 
             lock (_extraCache) { _extraCache[fakeId] = extra; }
-
-            var album = item.TryGetProperty("album", out var al) ? al.GetString() ?? "" : "";
 
             songs.Add(new SongInfo
             {
@@ -139,7 +142,7 @@ public class ApiProxyService : IMusicSource, IDisposable
                 ArtistName = singer,
                 AlbumName = album,
                 DurationMs = durationSec * 1000L,
-                CoverUrl = item.TryGetProperty("pic", out var pic) ? pic.GetString() : null,
+                CoverUrl = item.TryGetProperty("pic", out var pic) ? (pic.ValueKind == JsonValueKind.String ? pic.GetString() : "") : null,
             });
         }
 
@@ -169,7 +172,8 @@ public class ApiProxyService : IMusicSource, IDisposable
 
         try
         {
-            var url = $"{BaseUrl}?action=url&platform={_platformCode}&id={extra.OriginalId}&qn={quality}";
+            var qnVal = quality.TrimEnd('k'); // API uses 128/320/999
+            var url = $"{BaseUrl}?action=url&platform={_platformCode}&id={extra.OriginalId}&qn={qnVal}";
 
             // QQ音乐额外参数
             if (!string.IsNullOrEmpty(extra.Mid))
