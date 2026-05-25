@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MusicPlayer.WinForms")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5249bb82fc51755b543573a54ec51190dc2d7f0b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c767b8b9f07b66334ddfedfb7c939d5440696363")]
 [assembly: System.Reflection.AssemblyProductAttribute("MusicPlayer.WinForms")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MusicPlayer.WinForms")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
