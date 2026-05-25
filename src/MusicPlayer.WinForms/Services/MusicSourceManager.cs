@@ -11,9 +11,13 @@ public class MusicSourceManager
 
     public MusicSourceManager()
     {
-        Register(new NeteaseMusicService());
-        Register(new KuwoMusicService());
-        Register(new KugouMusicService());
+        // 通过统一 API 代理接入 6 个平台
+        Register(new ApiProxyService("wyy", "网易云音乐"));
+        Register(new ApiProxyService("qq", "QQ音乐"));
+        Register(new ApiProxyService("kg", "酷狗音乐"));
+        Register(new ApiProxyService("kw", "酷我音乐"));
+        Register(new ApiProxyService("mg", "咪咕音乐"));
+        Register(new ApiProxyService("xmla", "喜马拉雅"));
     }
 
     public void Register(IMusicSource source)
