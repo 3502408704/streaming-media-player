@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -42,10 +42,8 @@ public class KuwoMusicService : IMusicSource, IDisposable
         
         var resp = await _http.GetStringAsync(url);
         
-        // 酷我返回的是 JSONP 格式，需要提取 JSON 部分
-        var json = ExtractJson(resp);
-        if (string.IsNullOrEmpty(json))
-            return new SearchResult();
+        // 酷我返回的是单引号 JSON，转为标准 JSON
+        var json = resp.Replace('\'', '"');
 
         var doc = System.Text.Json.JsonDocument.Parse(json);
         var root = doc.RootElement;
