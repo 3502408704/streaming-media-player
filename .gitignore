@@ -4,3 +4,7 @@ obj/
 *.user
 *.suo
 .vs/
+
+## 项目无关
+*.html
+*.py
