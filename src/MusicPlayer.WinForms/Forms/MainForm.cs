@@ -341,9 +341,6 @@ public partial class MainForm : Form
         {
             lblStatus.Text = "所有源均无可用播放链接（该歌曲可能需要 VIP）";
             System.Media.SystemSounds.Exclamation.Play();
-            lblStatus.Text = "所有源均无可用播放链接（该歌曲可能需要 VIP）";
-            System.Media.SystemSounds.Exclamation.Play();
-            System.Media.SystemSounds.Exclamation.Play();
         }
 
         // 并行获取歌词（不阻塞播放）
