@@ -18,7 +18,7 @@ public partial class MainForm : Form
     private NAudio.Wave.WaveOutEvent? _waveOut;
     private NAudio.Wave.MediaFoundationReader? _audioReader;
     private bool _isPlaying;
-    private bool _isLoading;
+    private int _playVersion;
     private LyricsForm? _lyricsForm;
     private LyricData? _currentLyric;
     private string? _actualPlaySource; // 实际播放的源
@@ -193,10 +193,6 @@ public partial class MainForm : Form
             lblStatus.Text = $"搜索失败: {ex.Message}";
             MessageBox.Show($"搜索出错: {ex.Message}", "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
-        finally
-        {
-            btnSearch.Enabled = true;
-        }
     }
 
     private void PopulateSongList(System.Collections.Generic.List<SongInfo> songs)
@@ -284,9 +280,9 @@ public partial class MainForm : Form
         var song = GetSelectedSong();
         if (song == null || _currentSource == null) return;
 
-        // anti-concurrency guard
-        if (_isLoading) return;
-        _isLoading = true;
+        // 每次 Enter 都停止旧播放、重新开始
+        var thisVersion = ++_playVersion;
+
 
         StopPlayback();
         _currentSong = song;
@@ -367,6 +363,9 @@ public partial class MainForm : Form
         try
         {
             // 流式播放：直接从 URL 播放，不下载完整文件
+        // 如果已经被更新的 Enter 取代，放弃这次播放
+        if (thisVersion != _playVersion) return;
+
             _audioReader = new NAudio.Wave.MediaFoundationReader(url);
             _waveOut = new NAudio.Wave.WaveOutEvent();
             _waveOut.Init(_audioReader);
