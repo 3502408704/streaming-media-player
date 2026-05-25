@@ -192,7 +192,11 @@ public partial class MainForm : Form
         {
             lblStatus.Text = $"搜索失败: {ex.Message}";
             MessageBox.Show($"搜索出错: {ex.Message}", "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+            }
+            finally
+            {
+                btnSearch.Enabled = true;
+            }
     }
 
     private void PopulateSongList(System.Collections.Generic.List<SongInfo> songs)
@@ -380,7 +384,11 @@ public partial class MainForm : Form
         catch (Exception ex)
         {
             lblStatus.Text = $"播放失败: {ex.Message}";
-        }
+            }
+            finally
+            {
+                btnSearch.Enabled = true;
+            }
     }
 
     private async Task<string?> TryGetUrlFromSource(IMusicSource source, long songId)
@@ -479,7 +487,11 @@ public partial class MainForm : Form
         {
             lblStatus.Text = $"下载失败: {ex.Message}";
             MessageBox.Show($"下载出错: {ex.Message}", "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+            }
+            finally
+            {
+                btnSearch.Enabled = true;
+            }
     }
 
     private void CtxLyrics_Click(object? sender, EventArgs e)
@@ -544,7 +556,11 @@ public partial class MainForm : Form
         catch (Exception ex)
         {
             lblStatus.Text = $"获取歌词失败: {ex.Message}";
-        }
+            }
+            finally
+            {
+                btnSearch.Enabled = true;
+            }
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
