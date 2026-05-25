@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MusicPlayer.WinForms.Models;
@@ -13,6 +13,7 @@ public class MusicSourceManager
     {
         Register(new NeteaseMusicService());
         Register(new KuwoMusicService());
+        Register(new KugouMusicService());
     }
 
     public void Register(IMusicSource source)
