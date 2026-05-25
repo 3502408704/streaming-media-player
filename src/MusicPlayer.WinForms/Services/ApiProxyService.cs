@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -54,7 +54,15 @@ public class ApiProxyService : IMusicSource, IDisposable
         var doc = JsonDocument.Parse(resp);
         var root = doc.RootElement;
 
-        if (!root.TryGetProperty("success", out var success) || !success.GetBoolean())
+        // 兼容 success 为 boolean 或 string 的情况
+        bool isSuccess = false;
+        if (root.TryGetProperty("success", out var success))
+        {
+            if (success.ValueKind == JsonValueKind.True) isSuccess = true;
+            else if (success.ValueKind == JsonValueKind.String && success.GetString() == "true") isSuccess = true;
+        }
+
+        if (!isSuccess)
         {
             var err = root.TryGetProperty("error", out var e) ? e.GetString() : "未知错误";
             throw new Exception(err);
@@ -91,7 +99,12 @@ public class ApiProxyService : IMusicSource, IDisposable
             // 解析时长（秒 → 毫秒）
             var durationSec = 0;
             if (item.TryGetProperty("duration", out var durEl))
-                durationSec = durEl.GetInt32();
+            {
+                if (durEl.ValueKind == JsonValueKind.Number)
+                    durationSec = durEl.GetInt32();
+                else if (durEl.ValueKind == JsonValueKind.String)
+                    int.TryParse(durEl.GetString(), out durationSec);
+            }
 
             var songName = item.GetProperty("name").GetString() ?? "";
             var singer = item.TryGetProperty("singer", out var s) ? s.GetString() ?? "" : "";
