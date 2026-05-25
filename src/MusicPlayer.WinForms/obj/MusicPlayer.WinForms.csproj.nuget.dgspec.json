@@ -51,9 +51,13 @@
         "net8.0-windows7.0": {
           "targetAlias": "net8.0-windows",
           "dependencies": {
-            "NAudio": {
+            "LibVLCSharp": {
               "target": "Package",
-              "version": "[2.2.1, )"
+              "version": "[3.9.0, )"
+            },
+            "VideoLAN.LibVLC.Windows": {
+              "target": "Package",
+              "version": "[3.0.21, )"
             }
           },
           "imports": [

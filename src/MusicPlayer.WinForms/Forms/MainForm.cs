@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Windows.Forms;
+using LibVLCSharp.Shared;
 using MusicPlayer.WinForms.Models;
 using MusicPlayer.WinForms.Services;
 
@@ -15,22 +16,24 @@ public partial class MainForm : Form
     private IMusicSource? _currentSource;
     private BindingList<SongInfo> _currentSongs = new();
     private SongInfo? _currentSong;
-    private NAudio.Wave.WaveOutEvent? _waveOut;
-    private NAudio.Wave.Mp3FileReader? _audioReader;
+    private LibVLC? _libVlc;
+    private MediaPlayer? _mediaPlayer;
     private bool _isPlaying;
     private int _playVersion;
-    private string? _tempFile;
+    private string? _actualPlaySource;
     private LyricsForm? _lyricsForm;
     private LyricData? _currentLyric;
-    private string? _actualPlaySource; // 实际播放的源
-
 
     public MainForm()
     {
         _sourceManager = new MusicSourceManager();
         InitializeComponent();
         
-        // 填充数据源下拉框
+        // LibVLC auto-initializes on first constructor call
+        _libVlc = new LibVLC();
+        _mediaPlayer = new MediaPlayer(_libVlc);
+        _mediaPlayer.EndReached += (_, _) => { try { Invoke(() => OnPlaybackStopped()); } catch { } };
+        
         cboSource.Items.Clear();
         foreach (var src in _sourceManager.GetSourceList())
             cboSource.Items.Add($"{src.Value} ({src.Key})");
@@ -42,32 +45,14 @@ public partial class MainForm : Form
         txtSearch.KeyDown += (_, e) =>
         {
             if (e.KeyCode == Keys.Enter)
-        {
-            e.SuppressKeyPress = true;
-            if (lstSongs.SelectedItems.Count > 0)
             {
-                var song = GetSelectedSong();
-                if (song == null) return;
-
-                // 同一首歌已加载 → 从头重播
-                if (_currentSong != null && _currentSong.SongId == song.SongId && _audioReader != null)
-                {
-                    _audioReader.CurrentTime = TimeSpan.Zero;
-                    if (!_isPlaying)
-                    {
-                        _waveOut?.Play();
-                        _isPlaying = true;
-                    }
-                    lblStatus.Text = $"重新播放: {_currentSong.SongName}";
-                    return;
-                }
-
-                // 不同歌曲 → 正常启动播放
-                StartPlayback();
+                e.SuppressKeyPress = true;
+                btnSearch.PerformClick();
             }
-            return;
-        }
         };
+        
+        txtSearch.DoubleClick += (_, ev) => btnSearch.PerformClick();
+        cboSource.DoubleClick += (_, ev) => btnSearch.PerformClick();
 
         cboSource.SelectedIndexChanged += (_, _) => UpdateCurrentSource();
     }
@@ -78,8 +63,6 @@ public partial class MainForm : Form
         _currentSource = code != null ? _sourceManager.GetSource(code) : null;
         lblStatus.Text = $"当前源: {_currentSource?.Name ?? "未知"}";
     }
-
-    // ========== 菜单 ==========
 
     private void MenuFileExit_Click(object? sender, EventArgs e)
     {
@@ -96,8 +79,6 @@ public partial class MainForm : Form
             MessageBoxIcon.Information);
     }
 
-    // ========== 全局键盘快捷键 ==========
-
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (keyData == Keys.Space)
@@ -105,28 +86,28 @@ public partial class MainForm : Form
             TogglePlayPause();
             return true;
         }
-        if (keyData == (Keys.Control | Keys.Left) && _audioReader != null)
+        if (keyData == (Keys.Control | Keys.Left) && _mediaPlayer != null)
         {
-            var newVal = Math.Max(0, (int)_audioReader.CurrentTime.TotalSeconds - 5);
+            var newVal = Math.Max(0, (int)(_mediaPlayer.Time / 1000) - 5);
             SeekTo(newVal);
             return true;
         }
-        if (keyData == (Keys.Control | Keys.Right) && _audioReader != null)
+        if (keyData == (Keys.Control | Keys.Right) && _mediaPlayer != null)
         {
-            var newVal = Math.Min((int)_audioReader.TotalTime.TotalSeconds, (int)_audioReader.CurrentTime.TotalSeconds + 5);
+            var newVal = Math.Min((int)(_mediaPlayer.Length / 1000), (int)(_mediaPlayer.Time / 1000) + 5);
             SeekTo(newVal);
             return true;
         }
-        if (keyData == (Keys.Control | Keys.Up) && _waveOut != null)
+        if (keyData == (Keys.Control | Keys.Up) && _mediaPlayer != null)
         {
-            _waveOut.Volume = Math.Min(1.0f, _waveOut.Volume + 0.1f);
-            lblStatus.Text = $"音量: {(int)(_waveOut.Volume * 100)}%";
+            _mediaPlayer.Volume = Math.Min(100, _mediaPlayer.Volume + 10);
+            lblStatus.Text = $"音量: {_mediaPlayer.Volume}%";
             return true;
         }
-        if (keyData == (Keys.Control | Keys.Down) && _waveOut != null)
+        if (keyData == (Keys.Control | Keys.Down) && _mediaPlayer != null)
         {
-            _waveOut.Volume = Math.Max(0f, _waveOut.Volume - 0.1f);
-            lblStatus.Text = $"音量: {(int)(_waveOut.Volume * 100)}%";
+            _mediaPlayer.Volume = Math.Max(0, _mediaPlayer.Volume - 10);
+            lblStatus.Text = $"音量: {_mediaPlayer.Volume}%";
             return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);
@@ -144,7 +125,7 @@ public partial class MainForm : Form
             return;
         }
 
-        if (_waveOut == null || _audioReader == null)
+        if (_mediaPlayer == null)
         {
             StartPlayback();
             return;
@@ -152,19 +133,17 @@ public partial class MainForm : Form
 
         if (_isPlaying)
         {
-            _waveOut.Pause();
+            _mediaPlayer.Pause();
             _isPlaying = false;
             lblStatus.Text = $"已暂停: {_currentSong.SongName}";
         }
         else
         {
-            _waveOut.Play();
+            _mediaPlayer.Play();
             _isPlaying = true;
             lblStatus.Text = $"正在播放: {_currentSong.SongName}";
         }
     }
-
-    // ========== 搜索 ==========
 
     private async void BtnSearch_Click(object? sender, EventArgs e)
     {
@@ -193,11 +172,11 @@ public partial class MainForm : Form
         {
             lblStatus.Text = $"搜索失败: {ex.Message}";
             MessageBox.Show($"搜索出错: {ex.Message}", "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            finally
-            {
-                btnSearch.Enabled = true;
-            }
+        }
+        finally
+        {
+            btnSearch.Enabled = true;
+        }
     }
 
     private void PopulateSongList(System.Collections.Generic.List<SongInfo> songs)
@@ -220,8 +199,6 @@ public partial class MainForm : Form
         lstSongs.EndUpdate();
     }
 
-    // ========== 播放 ==========
-
     private void LstSongs_DoubleClick(object? sender, EventArgs e)
     {
         if (lstSongs.SelectedItems.Count == 0) return;
@@ -236,34 +213,13 @@ public partial class MainForm : Form
             ShowLyricsForSelected();
             return;
         }
-        
         if (e.KeyCode == Keys.Enter)
         {
             e.SuppressKeyPress = true;
             if (lstSongs.SelectedItems.Count > 0)
-            {
-                var song = GetSelectedSong();
-                if (song == null) return;
-
-                // 同一首歌已加载 → 从头重播
-                if (_currentSong != null && _currentSong.SongId == song.SongId && _audioReader != null)
-                {
-                    _audioReader.CurrentTime = TimeSpan.Zero;
-                    if (!_isPlaying)
-                    {
-                        _waveOut?.Play();
-                        _isPlaying = true;
-                    }
-                    lblStatus.Text = $"重新播放: {_currentSong.SongName}";
-                    return;
-                }
-
-                // 不同歌曲 → 正常启动播放
                 StartPlayback();
-            }
             return;
         }
-        
         if (e.KeyCode == Keys.Apps || (e.KeyCode == Keys.F10 && e.Shift))
         {
             if (lstSongs.SelectedItems.Count > 0)
@@ -285,9 +241,7 @@ public partial class MainForm : Form
         var song = GetSelectedSong();
         if (song == null || _currentSource == null) return;
 
-        // 每次 Enter 都停止旧播放、重新开始
         var thisVersion = ++_playVersion;
-
 
         StopPlayback();
         _currentSong = song;
@@ -295,11 +249,9 @@ public partial class MainForm : Form
 
         lblStatus.Text = "获取播放地址...";
 
-        // 先尝试当前源
         var url = await TryGetUrlFromSource(_currentSource, song.SongId);
         var source = _currentSource;
 
-        // 如果当前源失败，遍历其他源
         if (string.IsNullOrEmpty(url))
         {
             lblStatus.Text = "当前源无可用链接，正在尝试其他源...";
@@ -311,7 +263,6 @@ public partial class MainForm : Form
                 try
                 {
                     var searchResult = await otherSource.SearchAsync(song.SongName + " " + song.ArtistName, 1, 5);
-                    // 精确匹配
                     var match = searchResult.Songs.FirstOrDefault(s =>
                         string.Equals(s.SongName.Trim(), song.SongName.Trim(), StringComparison.OrdinalIgnoreCase) &&
                         (string.IsNullOrEmpty(song.ArtistName) ||
@@ -345,46 +296,22 @@ public partial class MainForm : Form
         if (string.IsNullOrEmpty(url))
         {
             lblStatus.Text = "所有源均无可用播放链接（该歌曲可能需要 VIP）";
-            return;
             System.Media.SystemSounds.Exclamation.Play();
+            return;
         }
 
-        // 并行获取歌词（不阻塞播放）
-        var lyricTask = source.GetLyricAsync(song.SongId);
-        if (source.Code != _currentSource.Code)
-        {
-            var mainLyricTask = _currentSource.GetLyricAsync(song.SongId);
-            _currentLyric = lyricTask.IsCompleted ? lyricTask.Result : mainLyricTask.Result;
-        }
-        else
-        {
-            _currentLyric = await lyricTask;
-        }
+        // 获取歌词（不阻塞播放）
+        try { _currentLyric = await source.GetLyricAsync(song.SongId); } catch { }
 
-        lblStatus.Text = "正在缓冲...";
-        
-        try
-        {
-            // 流式播放：直接从 URL 播放，不下载完整文件
-        // 如果已经被更新的 Enter 取代，放弃这次播放
         if (thisVersion != _playVersion) return;
 
-            _tempFile = System.IO.Path.GetTempFileName() + ".mp3";
-            using (var client = new System.Net.Http.HttpClient())
-            {
-                var data = await client.GetByteArrayAsync(url);
-                await System.IO.File.WriteAllBytesAsync(_tempFile, data);
-            }
-
-            _audioReader = new NAudio.Wave.Mp3FileReader(_tempFile);
-            _waveOut = new NAudio.Wave.WaveOutEvent();
-            _waveOut.Init(_audioReader);
-            _waveOut.PlaybackStopped += (_, _) =>
-            {
-                Invoke(() => OnPlaybackStopped());
-            };
-
-            _waveOut.Play();
+        try
+        {
+            // VLC 直接流式播放
+            _mediaPlayer?.Stop();
+            using var media = new Media(_libVlc, url, FromType.FromLocation);
+            _mediaPlayer.Media = media;
+            _mediaPlayer.Play();
             _isPlaying = true;
             
             var sourceName = _sourceManager.GetSource(_actualPlaySource ?? "")?.Name ?? "";
@@ -393,11 +320,8 @@ public partial class MainForm : Form
         catch (Exception ex)
         {
             lblStatus.Text = $"播放失败: {ex.Message}";
-            }
-            finally
-            {
-                btnSearch.Enabled = true;
-            }
+            System.Media.SystemSounds.Hand.Play();
+        }
     }
 
     private async Task<string?> TryGetUrlFromSource(IMusicSource source, long songId)
@@ -412,22 +336,10 @@ public partial class MainForm : Form
         }
     }
 
-
     private void StopPlayback()
     {
-        _waveOut?.Stop();
-        _waveOut?.Dispose();
-        _waveOut = null;
-        
-        _audioReader?.Dispose();
-        _audioReader = null;
+        _mediaPlayer?.Stop();
         _isPlaying = false;
-
-        if (_tempFile != null && System.IO.File.Exists(_tempFile))
-        {
-            try { System.IO.File.Delete(_tempFile); } catch { }
-            _tempFile = null;
-        }
     }
 
     private void OnPlaybackStopped()
@@ -444,12 +356,10 @@ public partial class MainForm : Form
 
     private void SeekTo(int seconds)
     {
-        if (_audioReader == null) return;
-        _audioReader.CurrentTime = TimeSpan.FromSeconds(seconds);
+        if (_mediaPlayer == null) return;
+        _mediaPlayer.Time = seconds * 1000;
         lblStatus.Text = $"定位到 {TimeSpan.FromSeconds(seconds):mm\\:ss}";
     }
-
-    // ========== 右键菜单 ==========
 
     private void CtxPlay_Click(object? sender, EventArgs e)
     {
@@ -502,19 +412,13 @@ public partial class MainForm : Form
         {
             lblStatus.Text = $"下载失败: {ex.Message}";
             MessageBox.Show($"下载出错: {ex.Message}", "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            finally
-            {
-                btnSearch.Enabled = true;
-            }
+        }
     }
 
     private void CtxLyrics_Click(object? sender, EventArgs e)
     {
         ShowLyricsForSelected();
     }
-
-    // ========== 歌词 ==========
 
     private async void ShowLyricsForSelected()
     {
@@ -571,16 +475,14 @@ public partial class MainForm : Form
         catch (Exception ex)
         {
             lblStatus.Text = $"获取歌词失败: {ex.Message}";
-            }
-            finally
-            {
-                btnSearch.Enabled = true;
-            }
+        }
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         StopPlayback();
+        _mediaPlayer?.Dispose();
+        _libVlc?.Dispose();
         _sourceManager.Dispose();
         _lyricsForm?.Close();
         base.OnFormClosing(e);
