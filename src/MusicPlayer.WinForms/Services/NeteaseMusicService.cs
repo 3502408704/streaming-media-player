@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -11,7 +11,7 @@ using MusicPlayer.WinForms.Models;
 
 namespace MusicPlayer.WinForms.Services;
 
-public class NeteaseMusicService : IDisposable
+public class NeteaseMusicService : IMusicSource, IDisposable
 {
     private readonly HttpClient _http;
     private static readonly JsonSerializerOptions _jsonOptions = new()
@@ -19,6 +19,9 @@ public class NeteaseMusicService : IDisposable
         PropertyNameCaseInsensitive = true,
         PropertyNamingPolicy = null
     };
+
+    public string Name => "网易云音乐";
+    public string Code => "wy";
 
     public NeteaseMusicService()
     {
@@ -32,7 +35,7 @@ public class NeteaseMusicService : IDisposable
         _http.Timeout = TimeSpan.FromSeconds(15);
     }
 
-    public async Task<SearchResult> SearchSongs(string keyword, int page = 1, int limit = 30)
+    public async Task<SearchResult> SearchAsync(string keyword, int page = 1, int limit = 30)
     {
         var offset = (page - 1) * limit;
         var url = "https://music.163.com/api/search/get/";
@@ -72,7 +75,7 @@ public class NeteaseMusicService : IDisposable
         };
     }
 
-    public async Task<string?> GetSongUrl(long songId, string quality = "128k")
+    public async Task<string?> GetSongUrlAsync(long songId, string quality = "128k")
     {
         var qualityMap = new Dictionary<string, string>
         {
@@ -111,7 +114,7 @@ public class NeteaseMusicService : IDisposable
         return result?.Data?.FirstOrDefault()?.Url;
     }
 
-    public async Task<SongInfo?> GetSongInfo(long songId)
+    public async Task<SongInfo?> GetSongInfoAsync(long songId)
     {
         var path = "/api/v3/song/detail";
         var url = "https://interface.music.163.com/eapi/v3/song/detail";
@@ -150,7 +153,7 @@ public class NeteaseMusicService : IDisposable
         };
     }
 
-    public async Task<LyricData?> GetLyric(long songId)
+    public async Task<LyricData?> GetLyricAsync(long songId)
     {
         var path = "/api/song/lyric/v1";
         var url = "https://interface3.music.163.com/eapi/song/lyric/v1";
