@@ -344,6 +344,7 @@ public partial class MainForm : Form
         if (string.IsNullOrEmpty(url))
         {
             lblStatus.Text = "所有源均无可用播放链接（该歌曲可能需要 VIP）";
+            return;
             System.Media.SystemSounds.Exclamation.Play();
         }
 
@@ -352,7 +353,7 @@ public partial class MainForm : Form
         if (source.Code != _currentSource.Code)
         {
             var mainLyricTask = _currentSource.GetLyricAsync(song.SongId);
-            _currentLyric = await Task.WhenAny(lyricTask, mainLyricTask).Result;
+            _currentLyric = lyricTask.IsCompleted ? lyricTask.Result : mainLyricTask.Result;
         }
         else
         {
