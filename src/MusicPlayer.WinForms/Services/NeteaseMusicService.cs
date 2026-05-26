@@ -1,38 +1,43 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using MusicPlayer.WinForms.Abstractions;
 using MusicPlayer.WinForms.Models;
 
 namespace MusicPlayer.WinForms.Services;
 
-public class NeteaseMusicService : IMusicSource, IDisposable
+/// <summary>
+/// 网易云音乐服务 — 直接调用网易云 API（含 eapi 加密）。
+/// </summary>
+public sealed class NeteaseMusicService : IMusicSource, IDisposable
 {
     private readonly HttpClient _http;
-    private static readonly JsonSerializerOptions _jsonOptions = new()
+    private readonly JsonSerializerOptions _jsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
-        PropertyNamingPolicy = null
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
     };
 
     public string Name => "网易云音乐";
-    public string Code => "wy";
+    public string Code => "wyy";
 
     public NeteaseMusicService()
     {
         var handler = new HttpClientHandler
         {
+            AutomaticDecompression = System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate,
             UseCookies = true,
-            AutomaticDecompression = System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate
+            CookieContainer = new System.Net.CookieContainer(),
         };
         _http = new HttpClient(handler);
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
         _http.Timeout = TimeSpan.FromSeconds(15);
+        _http.DefaultRequestHeaders.Referrer = new Uri("https://music.163.com/");
     }
 
     public async Task<SearchResult> SearchAsync(string keyword, int page = 1, int limit = 30)
@@ -47,51 +52,70 @@ public class NeteaseMusicService : IMusicSource, IDisposable
             new KeyValuePair<string, string>("limit", limit.ToString()),
         });
 
-        var resp = await _http.PostAsync(url, formData);
-        resp.EnsureSuccessStatusCode();
-        var json = await resp.Content.ReadAsStringAsync();
-        var result = JsonSerializer.Deserialize<NeteaseSearchResponse>(json, _jsonOptions);
-
-        if (result?.Code != 200 || result.Result == null)
-            return new SearchResult();
-
-        var songs = (result.Result.Songs ?? Array.Empty<NeteaseSongInfo>()).Select(s => new SongInfo
+        try
         {
-            SongId = s.Id,
-            SongName = s.Name,
-            ArtistName = string.Join(" / ", s.Artists?.Select(a => a.Name) ?? Array.Empty<string>()),
-            AlbumName = s.Album?.Name,
-            AlbumId = s.Album?.Id,
-            DurationMs = s.Duration,
-            CoverUrl = s.Album?.PicUrl,
-        }).ToList();
+            var resp = await _http.PostAsync(url, formData);
+            resp.EnsureSuccessStatusCode();
+            var json = await resp.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<NeteaseSearchResponse>(json, _jsonOptions);
 
-        return new SearchResult
+            if (result?.Code != 200 || result.Result == null)
+                return new SearchResult();
+
+            var songs = (result.Result.Songs ?? Array.Empty<NeteaseSongInfo>()).Select(s => new SongInfo
+            {
+                SongId = s.Id,
+                Platform = "wyy",
+                PlatformId = s.Id.ToString(),
+                SongName = s.Name,
+                ArtistName = string.Join(" / ", s.Artists?.Select(a => a.Name) ?? Array.Empty<string>()),
+                AlbumName = s.Album?.Name,
+                AlbumId = s.Album?.Id,
+                DurationMs = s.Duration,
+                CoverUrl = s.Album?.PicUrl,
+            }).ToList();
+
+            return new SearchResult
+            {
+                Songs = songs,
+                TotalCount = result.Result.SongCount,
+                Page = page,
+                PageSize = limit,
+            };
+        }
+        catch (Exception ex)
         {
-            Songs = songs,
-            TotalCount = result.Result.SongCount,
-            Page = page,
-            PageSize = limit,
-        };
+            return new SearchResult { ErrorMessage = ex.Message };
+        }
     }
 
-    public async Task<string?> GetSongUrlAsync(long songId, string quality = "128k")
+    public async Task<string?> GetSongUrlAsync(SongInfo song, string quality = "128k")
     {
         var qualityMap = new Dictionary<string, string>
         {
+            ["128"] = "standard",
             ["128k"] = "standard",
+            ["192"] = "higher",
             ["192k"] = "higher",
+            ["320"] = "exhigh",
             ["320k"] = "exhigh",
+            ["999"] = "lossless",
             ["flac"] = "lossless",
             ["hires"] = "hires",
         };
 
-        if (!qualityMap.ContainsKey(quality)) quality = "128k";
-        var level = qualityMap[quality];
+        if (!qualityMap.TryGetValue(quality, out var level))
+        {
+            quality = "128k";
+            level = "standard";
+        }
+
+        if (!long.TryParse(song.PlatformId, out var songId))
+            return null;
 
         var path = "/api/song/enhance/player/url/v1";
         var url = "https://interface.music.163.com/eapi/song/enhance/player/url/v1";
-        
+
         var data = new Dictionary<string, object>
         {
             ["ids"] = new object[] { songId },
@@ -100,25 +124,35 @@ public class NeteaseMusicService : IMusicSource, IDisposable
         };
         var dataJson = JsonSerializer.Serialize(data);
         var encrypted = NeteaseEncryption.EEncrypt(path, dataJson);
-        
+
         var formData = new FormUrlEncodedContent(new[]
         {
             new KeyValuePair<string, string>("params", encrypted),
         });
 
-        var resp = await _http.PostAsync(url, formData);
-        resp.EnsureSuccessStatusCode();
-        var respJson = await resp.Content.ReadAsStringAsync();
-        var result = JsonSerializer.Deserialize<NeteaseUrlResponse>(respJson, _jsonOptions);
+        try
+        {
+            var resp = await _http.PostAsync(url, formData);
+            resp.EnsureSuccessStatusCode();
+            var respJson = await resp.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<NeteaseUrlResponse>(respJson, _jsonOptions);
 
-        return result?.Data?.FirstOrDefault()?.Url;
+            return result?.Data?.FirstOrDefault()?.Url;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
-    public async Task<SongInfo?> GetSongInfoAsync(long songId)
+    public async Task<SongInfo?> GetSongInfoAsync(SongIdentifier identifier)
     {
+        if (!long.TryParse(identifier.OriginalId, out var songId))
+            return null;
+
         var path = "/api/v3/song/detail";
         var url = "https://interface.music.163.com/eapi/v3/song/detail";
-        
+
         var data = new Dictionary<string, object>
         {
             ["c"] = $@"[{{""id"":{songId}}}]",
@@ -126,38 +160,50 @@ public class NeteaseMusicService : IMusicSource, IDisposable
         };
         var dataJson = JsonSerializer.Serialize(data);
         var encrypted = NeteaseEncryption.EEncrypt(path, dataJson);
-        
+
         var formData = new FormUrlEncodedContent(new[]
         {
             new KeyValuePair<string, string>("params", encrypted),
         });
 
-        var resp = await _http.PostAsync(url, formData);
-        resp.EnsureSuccessStatusCode();
-        var respJson = await resp.Content.ReadAsStringAsync();
-        var result = JsonSerializer.Deserialize<NeteaseDetailResponse>(respJson, _jsonOptions);
-
-        if (result?.Code != 200 || result.Songs == null || result.Songs.Length == 0)
-            return null;
-
-        var s = result.Songs[0];
-        return new SongInfo
+        try
         {
-            SongId = s.Id,
-            SongName = s.Name,
-            ArtistName = string.Join(" / ", s.Artists?.Select(a => a.Name) ?? Array.Empty<string>()),
-            AlbumName = s.Album?.Name,
-            AlbumId = s.Album?.Id,
-            DurationMs = s.Duration,
-            CoverUrl = s.Album?.PicUrl,
-        };
+            var resp = await _http.PostAsync(url, formData);
+            resp.EnsureSuccessStatusCode();
+            var respJson = await resp.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<NeteaseDetailResponse>(respJson, _jsonOptions);
+
+            if (result?.Code != 200 || result.Songs == null || result.Songs.Length == 0)
+                return null;
+
+            var s = result.Songs[0];
+            return new SongInfo
+            {
+                SongId = s.Id,
+                Platform = "wyy",
+                PlatformId = s.Id.ToString(),
+                SongName = s.Name,
+                ArtistName = string.Join(" / ", s.Artists?.Select(a => a.Name) ?? Array.Empty<string>()),
+                AlbumName = s.Album?.Name,
+                AlbumId = s.Album?.Id,
+                DurationMs = s.Duration,
+                CoverUrl = s.Album?.PicUrl,
+            };
+        }
+        catch
+        {
+            return null;
+        }
     }
 
-    public async Task<LyricData?> GetLyricAsync(long songId)
+    public async Task<LyricData?> GetLyricAsync(SongIdentifier identifier)
     {
+        if (!long.TryParse(identifier.OriginalId, out var songId))
+            return null;
+
         var path = "/api/song/lyric/v1";
         var url = "https://interface3.music.163.com/eapi/song/lyric/v1";
-        
+
         var data = new Dictionary<string, object>
         {
             ["id"] = songId,
@@ -172,58 +218,34 @@ public class NeteaseMusicService : IMusicSource, IDisposable
         };
         var dataJson = JsonSerializer.Serialize(data);
         var encrypted = NeteaseEncryption.EEncrypt(path, dataJson);
-        
+
         var formData = new FormUrlEncodedContent(new[]
         {
             new KeyValuePair<string, string>("params", encrypted),
         });
 
-        var resp = await _http.PostAsync(url, formData);
-        resp.EnsureSuccessStatusCode();
-        var respJson = await resp.Content.ReadAsStringAsync();
-        var result = JsonSerializer.Deserialize<NeteaseLyricResponse>(respJson, _jsonOptions);
-
-        if (result?.Code != 200 || result.Lrc?.Lyric == null)
-            return null;
-
-        return ParseLrc(result.Lrc.Lyric, result.TLyric?.Lyric);
-    }
-
-    private static LyricData ParseLrc(string lrcText, string? transText)
-    {
-        var lyric = new LyricData();
-        
-        lyric.Lyrics = ParseLrcLines(lrcText.Split('\n', StringSplitOptions.RemoveEmptyEntries));
-        if (transText != null)
-            lyric.Translation = ParseLrcLines(transText.Split('\n', StringSplitOptions.RemoveEmptyEntries));
-
-        return lyric;
-    }
-
-    private static List<LyricLine> ParseLrcLines(string[] lines)
-    {
-        var result = new List<LyricLine>();
-        foreach (var line in lines)
+        try
         {
-            var match = Regex.Match(line, @"^\[(\d{2}):(\d{2})\.?(\d{0,3})\]");
-            if (!match.Success) continue;
+            var resp = await _http.PostAsync(url, formData);
+            resp.EnsureSuccessStatusCode();
+            var respJson = await resp.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<NeteaseLyricResponse>(respJson, _jsonOptions);
 
-            var min = int.Parse(match.Groups[1].Value);
-            var sec = int.Parse(match.Groups[2].Value);
-            var msStr = match.Groups[3].Value;
-            var ms = string.IsNullOrEmpty(msStr) ? 0 : int.Parse(msStr.PadRight(3, '0'));
-            var timeMs = min * 60000.0 + sec * 1000.0 + ms;
-            var text = line.Substring(match.Length).Trim();
-            
-            if (!string.IsNullOrEmpty(text))
-                result.Add(new LyricLine { TimeMs = timeMs, Text = text });
+            if (result?.Code != 200 || result.Lrc?.Lyric == null)
+                return null;
+
+            return LrcParser.Parse(result.Lrc.Lyric, result.TLyric?.Lyric);
         }
-        return result;
+        catch
+        {
+            return null;
+        }
     }
 
     public void Dispose() => _http.Dispose();
 
-    // JSON 响应模型
+    // ======== 以下是 JSON 响应模型（保持不变） ========
+
     private class NeteaseSearchResponse
     {
         [JsonPropertyName("code")] public int Code { get; set; }

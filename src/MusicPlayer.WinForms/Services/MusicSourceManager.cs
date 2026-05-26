@@ -1,23 +1,34 @@
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
-using MusicPlayer.WinForms.Models;
+using MusicPlayer.WinForms.Services.Strategies;
 
 namespace MusicPlayer.WinForms.Services;
 
-public class MusicSourceManager
+/// <summary>
+/// 音乐源管理器 — 注册和管理所有音乐平台服务。
+/// 使用 IPlatformStrategy 为每个平台创建对应的 ApiProxyService。
+/// </summary>
+public sealed class MusicSourceManager : IDisposable
 {
     private readonly Dictionary<string, IMusicSource> _sources = new();
+    private readonly List<IDisposable> _disposables = new();
 
     public MusicSourceManager()
     {
-        // 通过统一 API 代理接入 6 个平台
-        Register(new ApiProxyService("wyy", "网易云音乐"));
-        Register(new ApiProxyService("qq", "QQ音乐"));
-        Register(new ApiProxyService("kg", "酷狗音乐"));
-        Register(new ApiProxyService("kw", "酷我音乐"));
-        Register(new ApiProxyService("mg", "咪咕音乐"));
-        Register(new ApiProxyService("xmla", "喜马拉雅"));
+        RegisterProxy(new DefaultStrategy("wyy", "网易云音乐"));
+        RegisterProxy(new DefaultStrategy("kw", "酷我音乐"));
+        RegisterProxy(new KugouStrategy());
+        RegisterProxy(new QQMusicStrategy());
+        RegisterProxy(new MiguStrategy());
+        RegisterProxy(new XimalayaStrategy());
+    }
+
+    private void RegisterProxy(IPlatformStrategy strategy)
+    {
+        var service = new ApiProxyService(strategy);
+        _sources[service.Code] = service;
+        _disposables.Add(service);
     }
 
     public void Register(IMusicSource source)
@@ -34,17 +45,15 @@ public class MusicSourceManager
 
     public IEnumerable<KeyValuePair<string, string>> GetSourceList()
     {
-        return _sources.Values.Select(s => 
+        return _sources.Values.Select(s =>
             new KeyValuePair<string, string>(s.Code, s.Name));
     }
 
     public void Dispose()
     {
-        foreach (var source in _sources.Values)
-        {
-            if (source is System.IDisposable disposable)
-                disposable.Dispose();
-        }
+        foreach (var disposable in _disposables)
+            disposable.Dispose();
         _sources.Clear();
+        _disposables.Clear();
     }
 }
