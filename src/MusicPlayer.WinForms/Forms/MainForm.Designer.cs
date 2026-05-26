@@ -1,188 +1,246 @@
-namespace MusicPlayer.WinForms.Forms;
+﻿namespace MusicPlayer.WinForms.Forms;
 
 partial class MainForm
 {
-    private System.Windows.Forms.MenuStrip mainMenu;
-        private System.ComponentModel.IContainer components = null;
+    private System.ComponentModel.IContainer components = null;
 
+    // 菜单
+    private System.Windows.Forms.MenuStrip menuStrip;
+    private System.Windows.Forms.ToolStripMenuItem menuFile;
+    private System.Windows.Forms.ToolStripMenuItem menuFileOpenFile;
+    private System.Windows.Forms.ToolStripMenuItem menuFilePlaylist;
+    private System.Windows.Forms.ToolStripMenuItem menuFileExit;
+    private System.Windows.Forms.ToolStripMenuItem menuPlayback;
+    private System.Windows.Forms.ToolStripMenuItem menuPlayPlayPause;
+    private System.Windows.Forms.ToolStripMenuItem menuPlayStop;
+    private System.Windows.Forms.ToolStripMenuItem menuPlayNext;
+    private System.Windows.Forms.ToolStripMenuItem menuPlayPrev;
+    private System.Windows.Forms.ToolStripMenuItem menuPlayLyrics;
+    private System.Windows.Forms.ToolStripMenuItem menuPlayDownload;
+    private System.Windows.Forms.ToolStripMenuItem menuTools;
+    private System.Windows.Forms.ToolStripMenuItem menuToolsDlManager;
+    private System.Windows.Forms.ToolStripMenuItem menuToolsSettings;
+    private System.Windows.Forms.ToolStripMenuItem menuHelp;
+    private System.Windows.Forms.ToolStripMenuItem menuHelpShortcuts;
+    private System.Windows.Forms.ToolStripMenuItem menuHelpAbout;
 
-
-
-
+    // 搜索面板
     private System.Windows.Forms.Panel topPanel;
+    private System.Windows.Forms.ComboBox cboSource;
     private System.Windows.Forms.TextBox txtSearch;
     private System.Windows.Forms.Button btnSearch;
-    private System.Windows.Forms.ComboBox cboSource;
+
+    // 歌曲列表
     private System.Windows.Forms.ListView lstSongs;
-    private System.Windows.Forms.ColumnHeader colIndex;
     private System.Windows.Forms.ColumnHeader colTitle;
     private System.Windows.Forms.ColumnHeader colArtist;
     private System.Windows.Forms.ColumnHeader colAlbum;
     private System.Windows.Forms.ColumnHeader colDuration;
-    internal System.Windows.Forms.StatusStrip statusStrip;
-    internal System.Windows.Forms.ToolStripStatusLabel lblStatus;
-    internal System.Windows.Forms.Button btnPlay;
-    internal System.Windows.Forms.Button btnStop;
-    internal System.Windows.Forms.Button btnDownload;
-    internal System.Windows.Forms.TrackBar trkProgress;
-    internal System.Windows.Forms.Timer timerProgress;
 
-    
+    // 状态栏
+    private System.Windows.Forms.StatusStrip statusStrip;
+    private System.Windows.Forms.ToolStripStatusLabel lblStatus;
+
+    // 右键菜单
+    private System.Windows.Forms.ContextMenuStrip ctxMenu;
+    private System.Windows.Forms.ToolStripMenuItem ctxPlay;
+    private System.Windows.Forms.ToolStripMenuItem ctxDownload;
+    private System.Windows.Forms.ToolStripMenuItem ctxLyrics;
+
+    // 进度定时器
+    private System.Windows.Forms.Timer timerProgress;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && (components != null))
+            components.Dispose();
+        base.Dispose(disposing);
+    }
 
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
 
-                mainMenu = new System.Windows.Forms.MenuStrip();
-        mainMenu.AccessibleName = "菜单";
-        // 菜单在 MainForm.SetupMenu() 中动态构建
+        // ======== 菜单 (MenuStrip) ========
+        // .NET 8.0 不支持经典 MainMenu，使用 MenuStrip 作为唯一可行方案
+        menuStrip = new System.Windows.Forms.MenuStrip();
+        menuStrip.TabIndex = 0;
 
-        // ======== StatusStrip ========
-        statusStrip = new System.Windows.Forms.StatusStrip();
-        statusStrip.AccessibleName = "状态栏";
+        menuFile = new System.Windows.Forms.ToolStripMenuItem();
+        menuFile.Text = "文件(&F)";
+        menuFileOpenFile = new System.Windows.Forms.ToolStripMenuItem();
+        menuFileOpenFile.Text = "打开文件(&O)...";
+        menuFilePlaylist = new System.Windows.Forms.ToolStripMenuItem();
+        menuFilePlaylist.Text = "播放列表(&P)...";
+        menuFileExit = new System.Windows.Forms.ToolStripMenuItem();
+        menuFileExit.Text = "退出(&X)";
+
+        menuFile.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            menuFileOpenFile, menuFilePlaylist,
+            new System.Windows.Forms.ToolStripSeparator(),
+            menuFileExit
+        });
+
+        menuPlayback = new System.Windows.Forms.ToolStripMenuItem();
+        menuPlayback.Text = "播放(&P)";
+        menuPlayPlayPause = new System.Windows.Forms.ToolStripMenuItem();
+        menuPlayPlayPause.Text = "播放/暂停(&P)";
+        menuPlayStop = new System.Windows.Forms.ToolStripMenuItem();
+        menuPlayStop.Text = "停止(&S)";
+        menuPlayNext = new System.Windows.Forms.ToolStripMenuItem();
+        menuPlayNext.Text = "下一首(&N)";
+        menuPlayPrev = new System.Windows.Forms.ToolStripMenuItem();
+        menuPlayPrev.Text = "上一首(&R)";
+        menuPlayLyrics = new System.Windows.Forms.ToolStripMenuItem();
+        menuPlayLyrics.Text = "歌词(&L)";
+        menuPlayDownload = new System.Windows.Forms.ToolStripMenuItem();
+        menuPlayDownload.Text = "下载(&D)";
+
+        menuPlayback.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            menuPlayPlayPause, menuPlayStop,
+            new System.Windows.Forms.ToolStripSeparator(),
+            menuPlayNext, menuPlayPrev,
+            new System.Windows.Forms.ToolStripSeparator(),
+            menuPlayLyrics, menuPlayDownload
+        });
+
+        menuTools = new System.Windows.Forms.ToolStripMenuItem();
+        menuTools.Text = "工具(&T)";
+        menuToolsDlManager = new System.Windows.Forms.ToolStripMenuItem();
+        menuToolsDlManager.Text = "下载管理(&M)...";
+        menuToolsSettings = new System.Windows.Forms.ToolStripMenuItem();
+        menuToolsSettings.Text = "设置(&S)...";
+
+        menuTools.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            menuToolsDlManager,
+            new System.Windows.Forms.ToolStripSeparator(),
+            menuToolsSettings
+        });
+
+        menuHelp = new System.Windows.Forms.ToolStripMenuItem();
+        menuHelp.Text = "帮助(&H)";
+        menuHelpShortcuts = new System.Windows.Forms.ToolStripMenuItem();
+        menuHelpShortcuts.Text = "快捷键(&K)...";
+        menuHelpAbout = new System.Windows.Forms.ToolStripMenuItem();
+        menuHelpAbout.Text = "关于(&A)...";
+
+        menuHelp.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            menuHelpShortcuts,
+            new System.Windows.Forms.ToolStripSeparator(),
+            menuHelpAbout
+        });
+
+        menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            menuFile, menuPlayback, menuTools, menuHelp
+        });
+
+        // ======== 右键菜单 ========
+        ctxMenu = new System.Windows.Forms.ContextMenuStrip();
+
+        ctxPlay = new System.Windows.Forms.ToolStripMenuItem();
+        ctxPlay.Text = "播放(&P)";
+        ctxDownload = new System.Windows.Forms.ToolStripMenuItem();
+        ctxDownload.Text = "下载(&D)";
+        ctxLyrics = new System.Windows.Forms.ToolStripMenuItem();
+        ctxLyrics.Text = "歌词(&L)";
+
+        ctxMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            ctxPlay, ctxDownload,
+            new System.Windows.Forms.ToolStripSeparator(),
+            ctxLyrics
+        });
 
         // ======== 顶部搜索面板 ========
         topPanel = new System.Windows.Forms.Panel();
         topPanel.TabStop = false;
-        topPanel.AccessibleName = "搜索区域";
-        topPanel.Dock = DockStyle.Top;
-        topPanel.Height = 45;
+        topPanel.Dock = System.Windows.Forms.DockStyle.Top;
+        topPanel.Height = 40;
 
         cboSource = new System.Windows.Forms.ComboBox();
-        cboSource.Items.AddRange(new object[] { "网易云音乐" });
-        cboSource.SelectedIndex = 0;
-        cboSource.TabIndex = 0;
+        cboSource.TabIndex = 1;
         cboSource.AccessibleName = "数据源";
-        cboSource.Location = new System.Drawing.Point(12, 12);
+        cboSource.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        cboSource.Location = new System.Drawing.Point(12, 8);
         cboSource.Size = new System.Drawing.Size(110, 23);
-        cboSource.DropDownStyle = ComboBoxStyle.DropDownList;
 
         txtSearch = new System.Windows.Forms.TextBox();
-        txtSearch.TabIndex = 1;
+        txtSearch.TabIndex = 2;
         txtSearch.AccessibleName = "搜索";
-        txtSearch.Location = new System.Drawing.Point(128, 12);
+        txtSearch.Location = new System.Drawing.Point(128, 8);
         txtSearch.Size = new System.Drawing.Size(280, 23);
 
         btnSearch = new System.Windows.Forms.Button();
+        btnSearch.TabIndex = 3;
         btnSearch.Text = "搜索(&S)";
-        btnSearch.TabIndex = 2;
-        btnSearch.AccessibleName = "搜索";
-        btnSearch.Location = new System.Drawing.Point(414, 11);
+        btnSearch.Location = new System.Drawing.Point(414, 7);
         btnSearch.Size = new System.Drawing.Size(75, 23);
+        // btnSearch 的 Text 属性 "搜索(&S)" 已包含语义，不需再设 AccessibleName
+        // 避免屏幕阅读器重复朗读
 
-        topPanel.Controls.Add(cboSource);
-        topPanel.Controls.Add(txtSearch);
-        topPanel.Controls.Add(btnSearch);
-
-        // ======== 播放控制面板 ========
-        var playPanel = new System.Windows.Forms.Panel();
-        playPanel.TabStop = false;
-        playPanel.AccessibleName = "播放控制";
-        playPanel.Dock = DockStyle.Bottom;
-        playPanel.Height = 45;
-
-        btnPlay = new System.Windows.Forms.Button();
-        btnPlay.Text = "▶ 播放";
-        btnPlay.TabIndex = 4;
-        btnPlay.AccessibleName = "播放";
-        btnPlay.Location = new System.Drawing.Point(12, 8);
-        btnPlay.Size = new System.Drawing.Size(80, 28);
-
-        btnStop = new System.Windows.Forms.Button();
-        btnStop.Text = "■ 停止";
-        btnStop.TabIndex = 5;
-        btnStop.AccessibleName = "停止";
-        btnStop.Location = new System.Drawing.Point(98, 8);
-        btnStop.Size = new System.Drawing.Size(70, 28);
-
-        btnDownload = new System.Windows.Forms.Button();
-        btnDownload.Text = "⬇ 下载";
-        btnDownload.TabIndex = 6;
-        btnDownload.AccessibleName = "下载";
-        btnDownload.Location = new System.Drawing.Point(174, 8);
-        btnDownload.Size = new System.Drawing.Size(70, 28);
-
-        trkProgress = new System.Windows.Forms.TrackBar();
-        trkProgress.Minimum = 0;
-        trkProgress.Maximum = 100;
-        trkProgress.Value = 0;
-        trkProgress.TabIndex = 7;
-        trkProgress.AccessibleName = "播放进度";
-        trkProgress.TickStyle = TickStyle.None;
-        trkProgress.Location = new System.Drawing.Point(260, 10);
-        trkProgress.Size = new System.Drawing.Size(400, 30);
-
-        playPanel.Controls.Add(btnPlay);
-        playPanel.Controls.Add(btnStop);
-        playPanel.Controls.Add(btnDownload);
-        playPanel.Controls.Add(trkProgress);
+        topPanel.Controls.AddRange(new System.Windows.Forms.Control[] {
+            cboSource, txtSearch, btnSearch
+        });
 
         // ======== 歌曲列表 ========
         lstSongs = new System.Windows.Forms.ListView();
-        lstSongs.View = View.Details;
+        lstSongs.TabIndex = 4;
+        lstSongs.AccessibleName = "搜索结果";
+        lstSongs.View = System.Windows.Forms.View.Details;
         lstSongs.FullRowSelect = true;
         lstSongs.HideSelection = false;
         lstSongs.MultiSelect = false;
-        lstSongs.TabIndex = 3;
-        lstSongs.AccessibleName = "歌曲列表";
+        lstSongs.ContextMenuStrip = ctxMenu;
+        lstSongs.Dock = System.Windows.Forms.DockStyle.Fill;
 
-        colIndex = new ColumnHeader();
-        colIndex.Text = "#";
-        colIndex.Width = 30;
-
-        colTitle = new ColumnHeader();
+        colTitle = new System.Windows.Forms.ColumnHeader();
         colTitle.Text = "歌曲名";
         colTitle.Width = 250;
 
-        colArtist = new ColumnHeader();
+        colArtist = new System.Windows.Forms.ColumnHeader();
         colArtist.Text = "歌手";
         colArtist.Width = 150;
 
-        colAlbum = new ColumnHeader();
+        colAlbum = new System.Windows.Forms.ColumnHeader();
         colAlbum.Text = "专辑";
         colAlbum.Width = 180;
 
-        colDuration = new ColumnHeader();
+        colDuration = new System.Windows.Forms.ColumnHeader();
         colDuration.Text = "时长";
         colDuration.Width = 60;
 
-        lstSongs.Columns.Add(colIndex);
-        lstSongs.Columns.Add(colTitle);
-        lstSongs.Columns.Add(colArtist);
-        lstSongs.Columns.Add(colAlbum);
-        lstSongs.Columns.Add(colDuration);
+        lstSongs.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
+            colTitle, colArtist, colAlbum, colDuration
+        });
 
-        // ======== Timer ========
+        // ======== 状态栏 ========
+        statusStrip = new System.Windows.Forms.StatusStrip();
+        statusStrip.TabIndex = 10;
+        statusStrip.AccessibleName = "状态";
+
+        lblStatus = new System.Windows.Forms.ToolStripStatusLabel();
+        lblStatus.Text = "就绪";
+        lblStatus.Spring = true;
+        lblStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+
+        statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            lblStatus
+        });
+
+        // ======== 定时器 ========
         timerProgress = new System.Windows.Forms.Timer(components);
         timerProgress.Interval = 500;
 
-        // ======== MainForm ========
-        this.AccessibleName = "播放器";
+        // ======== 主窗体 ========
+        this.AccessibleName = "音乐播放器";
+        this.MainMenuStrip = menuStrip;
         this.KeyPreview = true;
-
-
-        this.Controls.Add(mainMenu);
-        this.MainMenuStrip = mainMenu;
-        this.Controls.Add(lstSongs);
-        this.Controls.Add(topPanel);
-        this.Controls.Add(playPanel);
-        this.Controls.Add(statusStrip);
-
-        lstSongs.Dock = DockStyle.Fill;
-        statusStrip.Dock = DockStyle.Bottom;
-
         this.Text = "音乐播放器";
-        this.Size = new System.Drawing.Size(900, 650);
-        this.MinimumSize = new System.Drawing.Size(600, 450);
-        this.StartPosition = FormStartPosition.CenterScreen;
+        this.Size = new System.Drawing.Size(900, 600);
+        this.MinimumSize = new System.Drawing.Size(500, 350);
+        this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
 
-        cboSource.TabIndex = 0;
-        txtSearch.TabIndex = 1;
-        btnSearch.TabIndex = 2;
-        lstSongs.TabIndex = 3;
-        btnPlay.TabIndex = 4;
-        btnStop.TabIndex = 5;
-        btnDownload.TabIndex = 6;
-        trkProgress.TabIndex = 7;
+        this.Controls.AddRange(new System.Windows.Forms.Control[] {
+            menuStrip, lstSongs, topPanel, statusStrip
+        });
     }
 }

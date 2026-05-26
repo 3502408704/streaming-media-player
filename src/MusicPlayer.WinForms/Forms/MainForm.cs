@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using MusicPlayer.WinForms.Abstractions;
@@ -23,8 +22,6 @@ public partial class MainForm : Form
     private LyricsForm? _lyricsForm;
     private LyricData? _currentLyric;
     private List<string> _recentPlays = new();
-    private bool _isUserDraggingProgress;
-    private VolumeControl _volumeControl = default!;
 
     public MainForm()
     {
@@ -40,133 +37,107 @@ public partial class MainForm : Form
         _player.PlaybackEnded += OnPlaybackEnded;
         _player.PlaybackFailed += OnPlaybackFailed;
         _player.Initialize();
-        _player.Volume = _settings.PlaybackQuality == "0" ? 0 : 80;
+        _player.Volume = 80;
 
-        SetupSourceCombo();
-        SetupVolumeControl();
-        SetupEventHandlers();
-        SetupMenu();
+        LoadSources();
+        WireEvents();
 
         this.Load += (_, _) => txtSearch.Focus();
     }
 
-    private void SetupSourceCombo()
+    // ======== 初始化 ========
+
+    private void LoadSources()
     {
         cboSource.Items.Clear();
         foreach (var src in _sourceManager.GetSourceList())
             cboSource.Items.Add($"{src.Value} ({src.Key})");
-        cboSource.SelectedIndex = 0;
-        UpdateCurrentSource();
+        if (cboSource.Items.Count > 0)
+            cboSource.SelectedIndex = 0;
+        UpdateSourceLabel();
     }
 
-    private void SetupVolumeControl()
+    private void UpdateSourceLabel()
     {
-        statusStrip.Items.Clear();
-
-        var statusLabel = new ToolStripStatusLabel("就绪") { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
-        statusStrip.Items.Add(statusLabel);
-        lblStatus = statusLabel;
-
-        _volumeControl = new VolumeControl { Volume = 80 };
-        var host = new ToolStripControlHost(_volumeControl) { Alignment = ToolStripItemAlignment.Right };
-        statusStrip.Items.Add(host);
-
-        _volumeControl.VolumeChanged += (_, vol) =>
-        {
-            _player.Volume = vol;
-            statusLabel.Text = $"音量: {vol}%";
-        };
+        var code = cboSource.SelectedItem?.ToString()?.Split(' ').LastOrDefault()?.Trim('(', ')');
+        _currentSource = code != null ? _sourceManager.GetSource(code) : null;
     }
 
-    private void SetupEventHandlers()
+    private void WireEvents()
     {
+        // 搜索
         txtSearch.KeyDown += (_, e) =>
         {
-            if (e.KeyCode == Keys.Enter)
-            {
-                e.SuppressKeyPress = true;
-                btnSearch.PerformClick();
-            }
+            if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; btnSearch.PerformClick(); }
         };
-
-        cboSource.SelectedIndexChanged += (_, _) => UpdateCurrentSource();
         btnSearch.Click += async (_, _) => await DoSearch();
+        cboSource.SelectedIndexChanged += (_, _) => UpdateSourceLabel();
+
+        // 列表交互
         lstSongs.DoubleClick += async (_, _) => await StartPlayback();
-        btnPlay.Click += async (_, _) => await StartPlayback();
-        btnStop.Click += (_, _) => StopPlayback();
-        btnDownload.Click += async (_, _) => await DownloadCurrentSong();
-
-        trkProgress.MouseDown += (_, _) => _isUserDraggingProgress = true;
-        trkProgress.MouseUp += (_, e) =>
+        lstSongs.KeyDown += (_, e) =>
         {
-            if (e.Button == MouseButtons.Left && _player.IsReady)
-            {
-                var seconds = (int)(trkProgress.Value * _player.LengthMs / 1000 / 100);
-                _player.SeekTo(seconds);
-            }
-            _isUserDraggingProgress = false;
+            if (e.KeyCode == Keys.Enter)
+                _ = StartPlayback();
         };
 
-        timerProgress.Tick += (_, _) =>
-        {
-            if (!_isUserDraggingProgress && _player.IsReady && _player.LengthMs > 0)
-            {
-                trkProgress.Value = (int)(_player.PositionMs * 100 / _player.LengthMs);
-            }
-        };
-    }
-
-    private void SetupMenu()
-    {
-        mainMenu.Items.Clear();
-
-        var fileMenu = new ToolStripMenuItem("文件(&F)");
-        var openPlaylistItem = new ToolStripMenuItem("打开播放列表(&O)..."); fileMenu.DropDownItems.Add(openPlaylistItem); openPlaylistItem.ShortcutKeys = Keys.Control | Keys.O; openPlaylistItem.Click += async (_, _) => await ShowPlaylistForm();
-        fileMenu.DropDownItems.Add(new ToolStripSeparator());
-        fileMenu.DropDownItems.Add("退出(&X)", null, (_, _) =>
+        // 菜单事件
+        menuFileOpenFile.Click += (_, _) => OpenLocalFile();
+        menuFilePlaylist.Click += async (_, _) => await ShowPlaylistForm();
+        menuFileExit.Click += (_, _) =>
         {
             StopPlayback();
             _player.Dispose();
             Application.Exit();
-        });
+        };
 
-        var playMenu = new ToolStripMenuItem("播放(&P)");
-        playMenu.DropDownItems.Add("播放/暂停", null, async (_, _) => await StartPlayback());
-        playMenu.DropDownItems.Add("停止", null, (_, _) => StopPlayback());
-        playMenu.DropDownItems.Add(new ToolStripSeparator());
-        playMenu.DropDownItems.Add("下一首", null, async (_, _) => await PlayNext());
-        var lyricsItem = new ToolStripMenuItem("显示歌词(&L)"); lyricsItem.ShortcutKeys = Keys.Control | Keys.L; lyricsItem.Click += async (_, _) => await ShowLyrics(); playMenu.DropDownItems.Add(lyricsItem);
+        menuPlayPlayPause.Click += async (_, _) => await TogglePlayPause();
+        menuPlayStop.Click += (_, _) => StopPlayback();
+        menuPlayNext.Click += async (_, _) => await PlayNext();
+        menuPlayPrev.Click += async (_, _) => await PlayPrev();
+        menuPlayLyrics.Click += async (_, _) => await ShowLyrics();
+        menuPlayDownload.Click += async (_, _) => await DownloadCurrentSong();
 
-        var toolMenu = new ToolStripMenuItem("工具(&T)");
-        toolMenu.DropDownItems.Add("下载管理(&M)...", null, (_, _) => ShowDownloadManager());
-        toolMenu.DropDownItems.Add("播放列表(&P)...", null, async (_, _) => await ShowPlaylistForm());
-        toolMenu.DropDownItems.Add(new ToolStripSeparator());
-        toolMenu.DropDownItems.Add("设置(&S)...", null, (_, _) => ShowSettingsForm());
+        menuToolsDlManager.Click += (_, _) => ShowDownloadManager();
+        menuToolsSettings.Click += (_, _) => ShowSettingsForm();
 
-        var helpMenu = new ToolStripMenuItem("帮助(&H)");
-        helpMenu.DropDownItems.Add("快捷键(&K)...", null, (_, _) => ShowShortcutsHelp());
-        helpMenu.DropDownItems.Add(new ToolStripSeparator());
-        helpMenu.DropDownItems.Add("关于(&A)...", null, (_, _) => ShowAboutForm());
+        menuHelpShortcuts.Click += (_, _) => ShowShortcutsHelp();
+        menuHelpAbout.Click += (_, _) => ShowAboutForm();
 
-        mainMenu.Items.Add(fileMenu);
-        mainMenu.Items.Add(playMenu);
-        mainMenu.Items.Add(toolMenu);
-        mainMenu.Items.Add(helpMenu);
+        // 右键菜单
+        ctxPlay.Click += async (_, _) => await StartPlayback();
+        ctxDownload.Click += async (_, _) => await DownloadCurrentSong();
+        ctxLyrics.Click += async (_, _) => await ShowLyrics();
+
+        // 进度定时器
+        timerProgress.Tick += (_, _) => UpdateMenuState();
     }
+
+    // ======== 菜单状态同步 ========
+
+    private void UpdateMenuState()
+    {
+        var state = _player.State;
+        menuPlayPlayPause.Text = state == PlaybackState.Playing ? "暂停(&P)" : "播放(&P)";
+        menuPlayStop.Enabled = state != PlaybackState.Stopped;
+        menuPlayNext.Enabled = _currentSong != null;
+        menuPlayPrev.Enabled = _currentSong != null;
+
+        // 更新标题
+        if (state == PlaybackState.Playing && _currentSong != null)
+            this.Text = $"♪ {_currentSong.SongName} - {_currentSong.ArtistName}";
+        else if (state == PlaybackState.Stopped)
+            this.Text = "音乐播放器";
+    }
+
+    private void SetStatus(string text) => lblStatus.Text = text;
 
     // ======== 搜索 ========
 
-    private void UpdateCurrentSource()
-    {
-        var code = cboSource.SelectedItem?.ToString()?.Split(' ').LastOrDefault()?.Trim('(', ')');
-        _currentSource = code != null ? _sourceManager.GetSource(code) : null;
-        lblStatus.Text = $"当前源: {_currentSource?.Name ?? "未知"}";
-    }
-
     private SongInfo? GetSelectedSong()
     {
-        if (lstSongs.SelectedItems.Count == 0) return null;
-        var idx = lstSongs.SelectedItems[0].Index;
+        if (lstSongs.SelectedIndices.Count == 0) return null;
+        var idx = lstSongs.SelectedIndices[0];
         return idx >= 0 && idx < _currentSongs.Count ? _currentSongs[idx] : null;
     }
 
@@ -176,9 +147,11 @@ public partial class MainForm : Form
         if (string.IsNullOrEmpty(keyword) || _currentSource == null) return;
 
         btnSearch.Enabled = false;
+        lstSongs.BeginUpdate();
         lstSongs.Items.Clear();
+        lstSongs.EndUpdate();
         _currentSongs.Clear();
-        lblStatus.Text = "搜索中...";
+        SetStatus("搜索中...");
         SoundEffects.PlaySearch();
 
         try
@@ -186,12 +159,12 @@ public partial class MainForm : Form
             var result = await _currentSource.SearchAsync(keyword, 1, 30);
             if (!result.IsSuccess)
             {
-                lblStatus.Text = $"搜索失败: {result.ErrorMessage}";
+                SetStatus($"搜索失败: {result.ErrorMessage}");
                 return;
             }
 
             _currentSongs = result.Songs;
-
+            lstSongs.BeginUpdate();
             foreach (var song in result.Songs)
             {
                 var item = new ListViewItem(song.SongName);
@@ -200,12 +173,13 @@ public partial class MainForm : Form
                 item.SubItems.Add(song.DurationFormatted);
                 lstSongs.Items.Add(item);
             }
+            lstSongs.EndUpdate();
 
-            lblStatus.Text = $"找到 {result.Songs.Count} 首歌曲 ({_currentSource.Name})";
+            SetStatus($"找到 {result.Songs.Count} 首歌曲 ({_currentSource.Name})");
         }
         catch (Exception ex)
         {
-            lblStatus.Text = $"搜索异常: {ex.Message}";
+            SetStatus($"搜索异常: {ex.Message}");
         }
         finally
         {
@@ -220,69 +194,54 @@ public partial class MainForm : Form
         var song = GetSelectedSong();
         if (song == null)
         {
-            lblStatus.Text = "请先搜索并选择一首歌曲";
+            SetStatus("请先搜索并选择一首歌曲");
             return;
         }
 
-        // 如果点击的是同一首歌且正在播放，切换暂停
-        if (_currentSong != null && ReferenceEquals(song, _currentSong) && _player.State == PlaybackState.Playing)
+        if (_currentSong != null && ReferenceEquals(song, _currentSong))
         {
-            _player.Pause();
-            btnPlay.Text = "▶ 播放";
-            return;
+            if (_player.State == PlaybackState.Playing)
+            {
+                _player.Pause();
+                return;
+            }
+            if (_player.State == PlaybackState.Paused)
+            {
+                _player.Resume();
+                return;
+            }
         }
 
-        // 点击同一首歌且暂停中，继续播放
-        if (_currentSong != null && ReferenceEquals(song, _currentSong) && _player.State == PlaybackState.Paused)
-        {
-            _player.Resume();
-            btnPlay.Text = "⏸ 暂停";
-            return;
-        }
-
-        // 新歌曲，获取播放链接
-        lblStatus.Text = $"正在获取链接: {song.SongName}";
+        SetStatus($"正在获取链接: {song.SongName}");
         SoundEffects.PlayPlay();
 
         try
         {
             var source = _sourceManager.GetSource(song.Platform);
-            if (source == null)
-            {
-                lblStatus.Text = $"无法找到平台: {song.Platform}";
-                return;
-            }
+            if (source == null) { SetStatus($"无法找到平台: {song.Platform}"); return; }
 
             var url = await source.GetSongUrlAsync(song, _settings.PlaybackQuality);
-            if (string.IsNullOrEmpty(url))
-            {
-                lblStatus.Text = $"无法获取播放链接: {song.SongName}";
-                return;
-            }
+            if (string.IsNullOrEmpty(url)) { SetStatus($"无法获取播放链接: {song.SongName}"); return; }
 
             _currentSong = song;
             var success = await _player.PlayAsync(url, song.SongId);
             if (success)
             {
-                btnPlay.Text = "⏸ 暂停";
-                lblStatus.Text = $"正在播放: {song.SongName} - {song.ArtistName}";
-                this.Text = $"♪ {song.SongName} - {song.ArtistName}";
+                SetStatus($"正在播放: {song.SongName} - {song.ArtistName}");
+                timerProgress.Start();
 
-                // 记录播放历史
                 var historyEntry = $"{song.SongName} - {song.ArtistName}";
                 _recentPlays.Remove(historyEntry);
                 _recentPlays.Insert(0, historyEntry);
                 if (_recentPlays.Count > 50) _recentPlays.RemoveRange(50, _recentPlays.Count - 50);
 
-                // 自动获取歌词
                 _currentLyric = null;
-                var _ = LoadLyricAsync(song);
+                _ = LoadLyricAsync(song);
             }
         }
         catch (Exception ex)
         {
-            lblStatus.Text = $"播放失败: {ex.Message}";
-            SoundEffects.PlayPlay();
+            SetStatus($"播放失败: {ex.Message}");
         }
     }
 
@@ -291,234 +250,9 @@ public partial class MainForm : Form
         _player.Stop();
         _currentSong = null;
         _currentLyric = null;
-        btnPlay.Text = "▶ 播放";
-        trkProgress.Value = 0;
-        lblStatus.Text = "已停止";
-    }
-
-    private async System.Threading.Tasks.Task PlayNext()
-    {
-        var idx = _currentSong != null ? _currentSongs.IndexOf(_currentSong) : -1;
-        if (idx < 0 || idx >= _currentSongs.Count - 1) return;
-
-        lstSongs.Items[idx].Selected = false;
-        lstSongs.Items[idx + 1].Selected = true;
-        lstSongs.EnsureVisible(idx + 1);
-        SoundEffects.PlayNext();
-        await StartPlayback();
-    }
-
-    private void OnPlayerStateChanged(PlaybackState state)
-    {
-        if (InvokeRequired)
-        {
-            BeginInvoke(() => OnPlayerStateChanged(state));
-            return;
-        }
-
-        switch (state)
-        {
-            case PlaybackState.Playing:
-                btnPlay.Text = "⏸ 暂停";
-                timerProgress.Start();
-                break;
-            case PlaybackState.Paused:
-                btnPlay.Text = "▶ 播放";
-                break;
-            case PlaybackState.Stopped:
-                btnPlay.Text = "▶ 播放";
-                timerProgress.Stop();
-                break;
-            case PlaybackState.Buffering:
-                lblStatus.Text = "缓冲中...";
-                break;
-        }
-    }
-
-    private void OnPlaybackEnded()
-    {
-        if (InvokeRequired)
-        {
-            BeginInvoke(OnPlaybackEnded);
-            return;
-        }
-        SoundEffects.PlayNext();
-        // 自动下一首
-        _ = PlayNext();
-    }
-
-    private void OnPlaybackFailed(string error)
-    {
-        if (InvokeRequired)
-        {
-            BeginInvoke(() => OnPlaybackFailed(error));
-            return;
-        }
-        lblStatus.Text = $"播放失败: {error}";
-        btnPlay.Text = "▶ 播放";
-    }
-
-    // ======== 歌词 ========
-
-    private async System.Threading.Tasks.Task LoadLyricAsync(SongInfo song)
-    {
-        try
-        {
-            var source = _sourceManager.GetSource(song.Platform);
-            if (source == null) return;
-
-            var lyric = await source.GetLyricAsync(song.GetIdentifier());
-            if (lyric != null)
-            {
-                _currentLyric = lyric;
-                if (_lyricsForm != null && !_lyricsForm.IsDisposed)
-                {
-                    var text = string.Join("\n", lyric.Lyrics.Select(l => l.Text));
-                    if (lyric.HasTranslation && lyric.Translation != null)
-                    {
-                        var transLines = lyric.Translation.ToDictionary(t => t.TimeMs, t => t.Text);
-                        var combined = lyric.Lyrics.Select(l =>
-                        {
-                            var trans = transLines.TryGetValue(l.TimeMs, out var t) ? $"  [{t}]" : "";
-                            return $"{l.Text}{trans}";
-                        });
-                        text = string.Join("\n", combined);
-                    }
-                    _lyricsForm.SetLyrics(song.SongName, text);
-                }
-            }
-        }
-        catch { }
-    }
-
-    private async System.Threading.Tasks.Task ShowLyrics()
-    {
-        if (_currentSong == null)
-        {
-            lblStatus.Text = "请先播放一首歌曲";
-            return;
-        }
-
-        if (_lyricsForm == null || _lyricsForm.IsDisposed)
-        {
-            _lyricsForm = new LyricsForm();
-            _lyricsForm.Show(this);
-        }
-
-        _lyricsForm.Activate();
-
-        if (_currentLyric == null)
-            await LoadLyricAsync(_currentSong);
-    }
-
-    // ======== 下载 ========
-
-    private async System.Threading.Tasks.Task DownloadCurrentSong()
-    {
-        var song = GetSelectedSong();
-        if (song == null)
-        {
-            lblStatus.Text = "请先选择一首歌曲";
-            return;
-        }
-
-        SoundEffects.PlayDownload();
-
-        using var dlg = new SaveFileDialog
-        {
-            Title = "选择保存位置",
-            FileName = $"{song.SongName} - {song.ArtistName}.mp3",
-            Filter = "音频文件 (*.mp3)|*.mp3|所有文件 (*.*)|*.*",
-        };
-
-        if (dlg.ShowDialog() != DialogResult.OK) return;
-
-        try
-        {
-            var source = _sourceManager.GetSource(song.Platform);
-            if (source == null)
-            {
-                lblStatus.Text = $"无法找到平台: {song.Platform}";
-                return;
-            }
-
-            var url = await source.GetSongUrlAsync(song, _settings.DownloadQuality);
-            if (string.IsNullOrEmpty(url))
-            {
-                lblStatus.Text = "无法获取下载链接";
-                return;
-            }
-
-            using var downloadForm = new DownloadForm();
-            downloadForm.Show(this);
-            await downloadForm.StartDownloadAsync(url, dlg.FileName, song.SongName);
-        }
-        catch (Exception ex)
-        {
-            lblStatus.Text = $"下载失败: {ex.Message}";
-        }
-    }
-
-    private void ShowDownloadManager()
-    {
-        using var form = new DownloadManagerForm();
-        form.ShowDialog(this);
-    }
-
-    // ======== 快捷键 ========
-
-    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
-    {
-        var action = _shortcuts.MatchShortcut(keyData);
-        if (action == null && keyData == Keys.Space)
-            action = "PlayPause";
-
-        switch (action)
-        {
-            case "PlayPause":
-                _ = TogglePlayPause();
-                return true;
-            case "Search":
-                btnSearch.PerformClick();
-                return true;
-            case "ShowLyrics":
-                _ = ShowLyrics();
-                return true;
-            case "SeekBack":
-                if (_player.IsReady)
-                {
-                    var newVal = Math.Max(0, (int)(_player.PositionMs / 1000) - 5);
-                    _player.SeekTo(newVal);
-                }
-                return true;
-            case "SeekForward":
-                if (_player.IsReady)
-                {
-                    var newVal = Math.Min((int)(_player.LengthMs / 1000), (int)(_player.PositionMs / 1000) + 5);
-                    _player.SeekTo(newVal);
-                }
-                return true;
-            case "VolumeUp":
-                _volumeControl.Volume = Math.Min(100, _volumeControl.Volume + 5);
-                return true;
-            case "VolumeDown":
-                _volumeControl.Volume = Math.Max(0, _volumeControl.Volume - 5);
-                return true;
-            case "Download":
-                _ = DownloadCurrentSong();
-                return true;
-            case "OpenFile":
-                OpenLocalFile();
-                return true;
-            case "NextTrack":
-                _ = PlayNext();
-                return true;
-            case "Mute":
-                _volumeControl.Volume = _volumeControl.Volume > 0 ? 0 : 80;
-                return true;
-        }
-
-        return base.ProcessCmdKey(ref msg, keyData);
+        timerProgress.Stop();
+        SetStatus("已停止");
+        this.Text = "音乐播放器";
     }
 
     private async System.Threading.Tasks.Task TogglePlayPause()
@@ -529,7 +263,7 @@ public partial class MainForm : Form
             if (song != null)
                 await StartPlayback();
             else
-                lblStatus.Text = "请先搜索并选择一首歌曲";
+                SetStatus("请先搜索并选择一首歌曲");
         }
         else if (_player.State == PlaybackState.Playing)
         {
@@ -545,23 +279,199 @@ public partial class MainForm : Form
         }
     }
 
+    private async System.Threading.Tasks.Task PlayNext()
+    {
+        var idx = _currentSong != null ? _currentSongs.IndexOf(_currentSong) : -1;
+        if (idx < 0 || idx >= _currentSongs.Count - 1) return;
+
+        lstSongs.SelectedIndices.Clear();
+        lstSongs.SelectedIndices.Add(idx + 1);
+        lstSongs.EnsureVisible(idx + 1);
+        SoundEffects.PlayNext();
+        await StartPlayback();
+    }
+
+    private async System.Threading.Tasks.Task PlayPrev()
+    {
+        var idx = _currentSong != null ? _currentSongs.IndexOf(_currentSong) : -1;
+        if (idx <= 0 || idx >= _currentSongs.Count) return;
+
+        lstSongs.SelectedIndices.Clear();
+        lstSongs.SelectedIndices.Add(idx - 1);
+        lstSongs.EnsureVisible(idx - 1);
+        SoundEffects.PlayPrev();
+        await StartPlayback();
+    }
+
+    private void OnPlayerStateChanged(PlaybackState state)
+    {
+        if (InvokeRequired) { BeginInvoke(() => OnPlayerStateChanged(state)); return; }
+        UpdateMenuState();
+
+        if (state == PlaybackState.Buffering)
+            SetStatus("缓冲中...");
+    }
+
+    private void OnPlaybackEnded()
+    {
+        if (InvokeRequired) { BeginInvoke(OnPlaybackEnded); return; }
+        timerProgress.Stop();
+        SoundEffects.PlayNext();
+        _ = PlayNext();
+    }
+
+    private void OnPlaybackFailed(string error)
+    {
+        if (InvokeRequired) { BeginInvoke(() => OnPlaybackFailed(error)); return; }
+        SetStatus($"播放失败: {error}");
+    }
+
+    // ======== 歌词 ========
+
+    private async System.Threading.Tasks.Task LoadLyricAsync(SongInfo song)
+    {
+        try
+        {
+            var source = _sourceManager.GetSource(song.Platform);
+            if (source == null) return;
+            var lyric = await source.GetLyricAsync(song.GetIdentifier());
+            if (lyric != null)
+            {
+                _currentLyric = lyric;
+                if (_lyricsForm != null && !_lyricsForm.IsDisposed)
+                {
+                    var text = string.Join("\n", lyric.Lyrics.Select(l => l.Text));
+                    if (lyric.HasTranslation && lyric.Translation != null)
+                    {
+                        var transLines = lyric.Translation.ToDictionary(t => t.TimeMs, t => t.Text);
+                        text = string.Join("\n", lyric.Lyrics.Select(l =>
+                        {
+                            var trans = transLines.TryGetValue(l.TimeMs, out var t) ? $"  [{t}]" : "";
+                            return $"{l.Text}{trans}";
+                        }));
+                    }
+                    _lyricsForm.SetLyrics(song.SongName, text);
+                }
+            }
+        }
+        catch { }
+    }
+
+    private async System.Threading.Tasks.Task ShowLyrics()
+    {
+        if (_currentSong == null) { SetStatus("请先播放一首歌曲"); return; }
+
+        if (_lyricsForm == null || _lyricsForm.IsDisposed)
+        {
+            _lyricsForm = new LyricsForm();
+            _lyricsForm.Show(this);
+        }
+        _lyricsForm.Activate();
+
+        if (_currentLyric == null)
+            await LoadLyricAsync(_currentSong);
+    }
+
+    // ======== 下载 ========
+
+    private async System.Threading.Tasks.Task DownloadCurrentSong()
+    {
+        var song = GetSelectedSong();
+        if (song == null) { SetStatus("请先选择一首歌曲"); return; }
+
+        SoundEffects.PlayDownload();
+
+        using var dlg = new SaveFileDialog
+        {
+            Title = "选择保存位置",
+            FileName = $"{song.SongName} - {song.ArtistName}.mp3",
+            Filter = "音频文件 (*.mp3)|*.mp3|所有文件 (*.*)|*.*",
+        };
+        if (dlg.ShowDialog() != DialogResult.OK) return;
+
+        try
+        {
+            var source = _sourceManager.GetSource(song.Platform);
+            if (source == null) { SetStatus($"无法找到平台: {song.Platform}"); return; }
+
+            var url = await source.GetSongUrlAsync(song, _settings.DownloadQuality);
+            if (string.IsNullOrEmpty(url)) { SetStatus("无法获取下载链接"); return; }
+
+            using var downloadForm = new DownloadForm();
+            downloadForm.Show(this);
+            await downloadForm.StartDownloadAsync(url, dlg.FileName, song.SongName);
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"下载失败: {ex.Message}");
+        }
+    }
+
+    private void ShowDownloadManager()
+    {
+        using var form = new DownloadManagerForm();
+        form.ShowDialog(this);
+    }
+
+    // ======== 快捷键 ========
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        // 优先让经典菜单处理 Alt 快捷键
+        if ((keyData & Keys.Alt) == Keys.Alt)
+            return base.ProcessCmdKey(ref msg, keyData);
+
+        var action = _shortcuts.MatchShortcut(keyData);
+
+        switch (action)
+        {
+            case "PlayPause":  _ = TogglePlayPause(); return true;
+            case "Search":     btnSearch.PerformClick(); return true;
+            case "ShowLyrics": _ = ShowLyrics(); return true;
+            case "SeekBack":
+                if (_player.IsReady)
+                    _player.SeekTo(Math.Max(0, (int)(_player.PositionMs / 1000) - 5));
+                return true;
+            case "SeekForward":
+                if (_player.IsReady)
+                    _player.SeekTo(Math.Min((int)(_player.LengthMs / 1000), (int)(_player.PositionMs / 1000) + 5));
+                return true;
+            case "VolumeUp":
+                _player.Volume = Math.Min(100, _player.Volume + 5);
+                SetStatus($"音量: {_player.Volume}%");
+                return true;
+            case "VolumeDown":
+                _player.Volume = Math.Max(0, _player.Volume - 5);
+                SetStatus($"音量: {_player.Volume}%");
+                return true;
+            case "Download":   _ = DownloadCurrentSong(); return true;
+            case "OpenFile":   OpenLocalFile(); return true;
+            case "NextTrack":  _ = PlayNext(); return true;
+            case "Mute":
+                _player.Volume = _player.Volume > 0 ? 0 : 80;
+                SetStatus(_player.Volume == 0 ? "已静音" : $"音量: {_player.Volume}%");
+                return true;
+        }
+
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    // ======== 本地文件 ========
+
     private void OpenLocalFile()
     {
         using var dlg = new OpenFileDialog
         {
             Title = "选择本地音频文件",
-            Filter = "音频文件 (*.mp3;*.wav;*.flac;*.ogg;*.wma)|*.mp3;*.wav;*.flac;*.ogg;*.wma|所有文件 (*.*)|*.*",
+            Filter = "音频文件 (*.mp3;*.wav;*.flac;*.ogg)|*.mp3;*.wav;*.flac;*.ogg|所有文件 (*.*)|*.*",
             Multiselect = false,
         };
-
         if (dlg.ShowDialog() != DialogResult.OK) return;
 
         var filePath = dlg.FileName;
         var fileName = System.IO.Path.GetFileNameWithoutExtension(filePath);
 
-        // 使用 VLC 直接播放本地文件
         _ = _player.PlayAsync(filePath, fileName.GetHashCode());
-
         _currentSong = new SongInfo
         {
             SongName = fileName,
@@ -569,12 +479,11 @@ public partial class MainForm : Form
             Platform = "local",
             PlatformId = filePath,
         };
-
-        lblStatus.Text = $"正在播放: {fileName}";
+        SetStatus($"正在播放: {fileName}");
         this.Text = $"♪ {fileName}";
     }
 
-    // ======== 新功能窗体 ========
+    // ======== 对话框 ========
 
     private async System.Threading.Tasks.Task ShowPlaylistForm()
     {
@@ -582,13 +491,16 @@ public partial class MainForm : Form
         if (form.ShowDialog(this) == DialogResult.OK && form.SelectedSong != null)
         {
             _currentSongs = new List<SongInfo> { form.SelectedSong };
+            lstSongs.BeginUpdate();
             lstSongs.Items.Clear();
             var item = new ListViewItem(form.SelectedSong.SongName);
             item.SubItems.Add(form.SelectedSong.ArtistName);
             item.SubItems.Add(form.SelectedSong.AlbumName ?? "");
             item.SubItems.Add(form.SelectedSong.DurationFormatted);
             lstSongs.Items.Add(item);
-            item.Selected = true;
+            lstSongs.EndUpdate();
+            lstSongs.SelectedIndices.Clear();
+            lstSongs.SelectedIndices.Add(0);
             await StartPlayback();
         }
     }
@@ -599,7 +511,7 @@ public partial class MainForm : Form
         if (form.ShowDialog(this) == DialogResult.OK)
         {
             _settings.Save();
-            lblStatus.Text = "设置已保存";
+            SetStatus("设置已保存");
         }
     }
 
@@ -635,18 +547,8 @@ public partial class MainForm : Form
             Keys.Down => "↓",
             _ => key.ToString(),
         });
-
         return string.Join("+", parts);
     }
 
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing)
-        {
-            _player.Dispose();
-            _sourceManager.Dispose();
-            components?.Dispose();
-        }
-        base.Dispose(disposing);
-    }
+    
 }
