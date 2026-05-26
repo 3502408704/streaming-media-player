@@ -10,7 +10,7 @@ public readonly record struct SongIdentifier(string Platform, string OriginalId)
     
     public static SongIdentifier FromString(string s)
     {
-        var parts = s.Split(':', 2);
+        var parts = s.Split(new char[] { ':' }, 2);
         return parts.Length == 2 ? new SongIdentifier(parts[0], parts[1]) : default;
     }
 }

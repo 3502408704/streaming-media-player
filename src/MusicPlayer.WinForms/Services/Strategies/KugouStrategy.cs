@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 
 namespace MusicPlayer.WinForms.Services.Strategies;
 
@@ -6,7 +6,8 @@ namespace MusicPlayer.WinForms.Services.Strategies;
 /// 酷狗平台策略：使用 "hash" 字段作为标识符。
 /// </summary>
 public sealed class KugouStrategy : IPlatformStrategy
-{
+    {
+        public bool SupportsLyrics => true;
     public string PlatformCode => "kg";
     public string PlatformName => "酷狗音乐";
     

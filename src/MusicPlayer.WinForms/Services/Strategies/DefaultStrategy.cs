@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 
 namespace MusicPlayer.WinForms.Services.Strategies;
 
@@ -7,7 +7,8 @@ namespace MusicPlayer.WinForms.Services.Strategies;
 /// 适用于：网易云(wyy)、酷我(kw)、咪咕(mg - 基础字段)
 /// </summary>
 public sealed class DefaultStrategy : IPlatformStrategy
-{
+    {
+        public bool SupportsLyrics => true;
     public string PlatformCode { get; }
     public string PlatformName { get; }
     

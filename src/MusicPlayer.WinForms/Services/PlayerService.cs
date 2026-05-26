@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Net.Http;
 using System.Threading;
@@ -53,7 +53,7 @@ public sealed class PlayerService : IPlayerService
         get => _volume;
         set
         {
-            _volume = Math.Clamp(value, 0, 100);
+            _volume = value < 0 ? 0 : (value > 100 ? 100 : value);
             if (_player != null) _player.Volume = _volume;
         }
     }
@@ -123,7 +123,7 @@ public sealed class PlayerService : IPlayerService
         try
         {
             State = PlaybackState.Buffering;
-            using var media = new Media(_libVlc, audioUrl);
+            using var media = new Media(_libVlc, audioUrl, FromType.FromLocation);
             _player!.Media = media;
 
             if (!_player.Play())
@@ -202,7 +202,7 @@ public sealed class PlayerService : IPlayerService
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
             using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token);
             response.EnsureSuccessStatusCode();
-            using var src = await response.Content.ReadAsStreamAsync(token);
+            using var src = await response.Content.ReadAsStreamAsync();
             using var dst = File.Create(destPath);
             await src.CopyToAsync(dst, 81920, token);
         }

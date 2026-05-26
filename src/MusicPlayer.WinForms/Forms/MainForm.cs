@@ -130,7 +130,7 @@ public partial class MainForm : Form
             this.Text = "音乐播放器";
     }
 
-    private void SetStatus(string text) => lblStatus.Text = text;
+    private void SetStatus(string text) => sbpStatus.Text = text;
 
     // ======== 搜索 ========
 

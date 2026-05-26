@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Windows.Forms;
 using MusicPlayer.WinForms.Abstractions;
@@ -124,12 +124,53 @@ internal sealed class PlaylistForm : Form
 
     private void NewPlaylist()
     {
-        var name = Microsoft.VisualBasic.Interaction.InputBox("请输入歌单名称：", "新建歌单", "我的歌单");
-        if (!string.IsNullOrWhiteSpace(name))
+        using var dlg = new Form();
+        dlg.Text = "新建歌单";
+        dlg.Size = new System.Drawing.Size(350, 150);
+        dlg.StartPosition = FormStartPosition.CenterParent;
+        dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+        dlg.MaximizeBox = false;
+        dlg.MinimizeBox = false;
+
+        var lbl = new System.Windows.Forms.Label();
+        lbl.Text = "请输入歌单名称：";
+        lbl.Location = new System.Drawing.Point(12, 15);
+        lbl.Size = new System.Drawing.Size(300, 20);
+
+        var txt = new System.Windows.Forms.TextBox();
+        txt.Text = "我的歌单";
+        txt.Location = new System.Drawing.Point(12, 40);
+        txt.Size = new System.Drawing.Size(300, 23);
+        txt.SelectAll();
+
+        var btnOk = new System.Windows.Forms.Button();
+        btnOk.Text = "确定";
+        btnOk.DialogResult = DialogResult.OK;
+        btnOk.Location = new System.Drawing.Point(150, 75);
+        btnOk.Size = new System.Drawing.Size(75, 25);
+
+        var btnCancel = new System.Windows.Forms.Button();
+        btnCancel.Text = "取消";
+        btnCancel.DialogResult = DialogResult.Cancel;
+        btnCancel.Location = new System.Drawing.Point(235, 75);
+        btnCancel.Size = new System.Drawing.Size(75, 25);
+
+        dlg.Controls.Add(lbl);
+        dlg.Controls.Add(txt);
+        dlg.Controls.Add(btnOk);
+        dlg.Controls.Add(btnCancel);
+        dlg.AcceptButton = btnOk;
+        dlg.CancelButton = btnCancel;
+
+        if (dlg.ShowDialog(this) == DialogResult.OK)
         {
-            _playlistManager.CreatePlaylist(name.Trim());
-            LoadPlaylists();
-            _lstPlaylists.SelectedIndex = _lstPlaylists.Items.Count - 1;
+            var name = txt.Text.Trim();
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                _playlistManager.CreatePlaylist(name);
+                LoadPlaylists();
+                _lstPlaylists.SelectedIndex = _lstPlaylists.Items.Count - 1;
+            }
         }
     }
 

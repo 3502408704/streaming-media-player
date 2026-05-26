@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 
 namespace MusicPlayer.WinForms.Services.Strategies;
 
@@ -6,7 +6,8 @@ namespace MusicPlayer.WinForms.Services.Strategies;
 /// 咪咕平台策略：使用 "id" 字段，需要 "cid" 和 "contentId" 额外参数。
 /// </summary>
 public sealed class MiguStrategy : IPlatformStrategy
-{
+    {
+        public bool SupportsLyrics => true;
     public string PlatformCode => "mg";
     public string PlatformName => "咪咕音乐";
     

@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 
 namespace MusicPlayer.WinForms.Services.Strategies;
 
@@ -6,7 +6,8 @@ namespace MusicPlayer.WinForms.Services.Strategies;
 /// QQ音乐平台策略：使用 "id" 字段，需要 "mid" 和 "media_mid" 额外参数。
 /// </summary>
 public sealed class QQMusicStrategy : IPlatformStrategy
-{
+    {
+        public bool SupportsLyrics => true;
     public string PlatformCode => "qq";
     public string PlatformName => "QQ音乐";
     

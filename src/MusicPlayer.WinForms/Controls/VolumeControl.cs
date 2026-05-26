@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -17,7 +17,7 @@ internal sealed class VolumeControl : UserControl
         get => _trackBar.Value;
         set
         {
-            _trackBar.Value = Math.Clamp(value, 0, 100);
+            _trackBar.Value = value < 0 ? 0 : (value > 100 ? 100 : value);
             UpdateIcon();
         }
     }

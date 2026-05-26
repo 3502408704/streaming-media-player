@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using MusicPlayer.WinForms.Models;
@@ -36,7 +36,7 @@ public static class LrcParser
     public static List<LyricLine> ParseLines(string text)
     {
         var result = new List<LyricLine>();
-        var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        var lines = text.Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
         
         foreach (var line in lines)
         {
@@ -46,9 +46,9 @@ public static class LrcParser
             var min = int.Parse(match.Groups[1].Value);
             var sec = int.Parse(match.Groups[2].Value);
             var msStr = match.Groups[3].Value.PadRight(3, '0');
-            var ms = int.Parse(msStr[..3]);
+            var ms = int.Parse(msStr.Substring(0, 3));
             var timeMs = min * 60000.0 + sec * 1000.0 + ms;
-            var lyricText = line[match.Length..].Trim();
+            var lyricText = line.Substring(match.Length).Trim();
             
             if (!string.IsNullOrEmpty(lyricText))
                 result.Add(new LyricLine { TimeMs = timeMs, Text = lyricText });

@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 
 namespace MusicPlayer.WinForms.Services.Strategies;
 
@@ -18,7 +18,7 @@ public interface IPlatformStrategy
 {
     string PlatformCode { get; }
     string PlatformName { get; }
-    bool SupportsLyrics => true;
+    bool SupportsLyrics { get; }
     
     /// <summary>从搜索结果项中提取平台原始ID</summary>
     string? ExtractId(JsonElement item);
