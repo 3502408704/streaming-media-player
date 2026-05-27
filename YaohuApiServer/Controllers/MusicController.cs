@@ -3,14 +3,17 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Web.Http;
 using YaohuApiServer.Services.Music;
+using YaohuApiServer.Models;
 
 public class MusicController : ApiController
 {
     private readonly MusicApiAggregator _aggregator;
+    private readonly UnifiedLyricService _lyricService;
 
     public MusicController()
     {
         _aggregator = new MusicApiAggregator(Program.Config.YaohuApi);
+        _lyricService = new UnifiedLyricService();
     }
 
     [HttpGet]
@@ -59,11 +62,22 @@ public class MusicController : ApiController
     {
         if (string.IsNullOrEmpty(p) || string.IsNullOrEmpty(id))
             return Ok(new { success = false, error = "参数 p(平台) 和 id 必填" });
-        if (!_aggregator.IsSupported(p))
+        // 允许通过UnifiedLyricService获取歌词的平台（即使不在聚合器中，如wyy）
+        var lyricServiceSupported = UnifiedLyricService.Supports(p);
+        if (!_aggregator.IsSupported(p) && !lyricServiceSupported)
             return Ok(new { success = false, error = "不支持的平台: " + p });
-        if (!SupportsLyric(p))
+        if (!SupportsLyric(p) && !lyricServiceSupported)
             return Ok(new { success = false, error = "平台 " + p + " 不支持歌词" });
 
+        // 策略1：优先走统一歌词API
+        if (UnifiedLyricService.Supports(p))
+        {
+            var (us, ue, ul) = await _lyricService.GetLyricAsync(p, id);
+            if (us && ul != null && !string.IsNullOrEmpty(ul.Lyric))
+                return Ok(new { success = true, data = ul });
+        }
+
+        // 策略2：回退到原Handler的GetLyricAsync
         var (success, error, lyric) = await _aggregator.GetLyricAsync(p, id);
         if (!success) return Ok(new { success = false, error });
         return Ok(new { success = true, data = lyric });

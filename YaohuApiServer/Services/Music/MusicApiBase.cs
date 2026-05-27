@@ -26,13 +26,12 @@ public abstract class MusicApiBase
     protected async Task<string?> GetAsync(string url)
     {
         try { return await _http.GetStringAsync(url); }
-        catch (Exception e) when (e is TaskCanceledException || e is HttpRequestException)
+        catch (Exception e)
         {
             var shortUrl = url.Length > 80 ? url.Substring(0, 80) + "..." : url;
             Console.Error.WriteLine("[MusicApi] " + e.GetType().Name + ": " + e.Message + " | " + shortUrl);
             return null;
         }
-        catch { return null; }
     }
 
     /// <summary>检查返回码是否为200</summary>
