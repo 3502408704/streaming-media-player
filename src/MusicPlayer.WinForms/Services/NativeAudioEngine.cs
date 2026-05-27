@@ -1,26 +1,22 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using NAudio.Wave;
-using NAudio.Wasapi;
 
 namespace MusicPlayer.WinForms.Services
 {
-    /// <summary>
-    /// 原生音频引擎 — 基于 NAudio + WASAPI 共享模式。
-    /// 和浏览器使用完全相同的 Windows 音频管道。
-    /// </summary>
     public sealed class NativeAudioEngine : IDisposable
     {
         private readonly string _tempDir;
-        private WasapiOut? _wasapiOut;
+        private WaveOutEvent? _waveOut;
         private MediaFoundationReader? _reader;
         private string? _currentFile;
         private CancellationTokenSource? _downloadCts;
         private Abstractions.PlaybackState _state = Abstractions.PlaybackState.Stopped;
         private readonly HttpClient _http;
+        private float _volumeLevel = 1.0f;
 
         public Abstractions.PlaybackState State
         {
@@ -36,7 +32,7 @@ namespace MusicPlayer.WinForms.Services
         }
 
         public bool IsInitialized => true;
-        public bool IsPlaying => _wasapiOut?.PlaybackState == NAudio.Wave.PlaybackState.Playing;
+        public bool IsPlaying => _waveOut?.PlaybackState == PlaybackState.Playing;
 
         public long PositionMs
         {
@@ -56,7 +52,17 @@ namespace MusicPlayer.WinForms.Services
             }
         }
 
-        public int Volume { get => 100; set { } }
+        public int Volume
+        {
+            get => (int)(_volumeLevel * 100);
+            set
+            {
+                var v = value < 0 ? 0 : (value > 100 ? 100 : value);
+                _volumeLevel = v / 100.0f;
+                if (_waveOut != null)
+                    _waveOut.Volume = _volumeLevel;
+            }
+        }
 
         public event Action<Abstractions.PlaybackState>? StateChanged;
         public event Action? EndReached;
@@ -96,10 +102,11 @@ namespace MusicPlayer.WinForms.Services
                 }
 
                 _reader = new MediaFoundationReader(tempFile);
-                _wasapiOut = new WasapiOut();
-                _wasapiOut.Init(_reader);
-                _wasapiOut.PlaybackStopped += OnPlaybackStopped;
-                _wasapiOut.Play();
+                _waveOut = new WaveOutEvent();
+                _waveOut.Volume = _volumeLevel;
+                _waveOut.Init(_reader);
+                _waveOut.PlaybackStopped += OnPlaybackStopped;
+                _waveOut.Play();
 
                 State = Abstractions.PlaybackState.Playing;
                 return true;
@@ -124,34 +131,44 @@ namespace MusicPlayer.WinForms.Services
 
         private void OnPlaybackStopped(object? sender, StoppedEventArgs e)
         {
-            State = Abstractions.PlaybackState.Stopped;
             if (e.Exception != null)
+            {
+                State = Abstractions.PlaybackState.Stopped;
                 Error?.Invoke(e.Exception.Message);
+            }
             else
+            {
                 EndReached?.Invoke();
+            }
         }
 
         public void Pause()
         {
-            if (_wasapiOut?.PlaybackState == NAudio.Wave.PlaybackState.Playing)
-                _wasapiOut.Pause();
+            if (_waveOut?.PlaybackState == PlaybackState.Playing)
+            {
+                _waveOut.Pause();
+                State = Abstractions.PlaybackState.Paused;
+            }
         }
 
         public void Resume()
         {
-            if (_wasapiOut?.PlaybackState == NAudio.Wave.PlaybackState.Paused)
-                _wasapiOut.Play();
+            if (_waveOut?.PlaybackState == PlaybackState.Paused)
+            {
+                _waveOut.Play();
+                State = Abstractions.PlaybackState.Playing;
+            }
         }
 
         public void Stop()
         {
             _downloadCts?.Cancel();
-            if (_wasapiOut != null)
+            if (_waveOut != null)
             {
-                _wasapiOut.PlaybackStopped -= OnPlaybackStopped;
-                _wasapiOut.Stop();
-                _wasapiOut.Dispose();
-                _wasapiOut = null;
+                _waveOut.PlaybackStopped -= OnPlaybackStopped;
+                _waveOut.Stop();
+                _waveOut.Dispose();
+                _waveOut = null;
             }
             if (_reader != null)
             {
@@ -185,4 +202,3 @@ namespace MusicPlayer.WinForms.Services
         }
     }
 }
-

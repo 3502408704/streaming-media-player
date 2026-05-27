@@ -22,7 +22,7 @@ namespace MusicPlayer.WinForms.Services
         public bool IsReady => _engine?.IsInitialized ?? false;
         public long PositionMs => _engine?.PositionMs ?? 0;
         public long LengthMs => _engine?.LengthMs ?? 0;
-        public int Volume { get => 100; set { } }
+        public int Volume { get => _engine?.Volume ?? 100; set { if (_engine != null) _engine.Volume = value; } }
 
         public event Action<PlaybackState>? StateChanged;
         public event Action? PlaybackEnded;

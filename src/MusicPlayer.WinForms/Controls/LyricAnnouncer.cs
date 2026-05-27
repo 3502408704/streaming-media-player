@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
+using System.Speech.Synthesis;
 
 namespace MusicPlayer.WinForms.Controls;
 
@@ -67,11 +68,22 @@ internal sealed class LyricAnnouncer : Label
         if (string.IsNullOrEmpty(text)) return;
         if (InvokeRequired) { BeginInvoke(() => Announce(text)); return; }
         Text = text;
-        if (!_ready) { EnsurePrism(); if (!_ready) return; }
+
+        if (_ready)
+        {
+            try
+            {
+                var utf8 = Encoding.UTF8.GetBytes(text + "\0");
+                Native.prism_backend_speak(_backend, utf8, true);
+                return;
+            }
+            catch { _ready = false; }
+        }
+
         try
         {
-            var utf8 = Encoding.UTF8.GetBytes(text + "\0");
-            Native.prism_backend_speak(_backend, utf8, true);
+            using var synth = new SpeechSynthesizer();
+            synth.SpeakAsync(text);
         }
         catch { }
     }
