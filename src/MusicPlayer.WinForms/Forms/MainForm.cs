@@ -1,3 +1,4 @@
+﻿using MusicPlayer.WinForms.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -5,7 +6,10 @@ using System.Windows.Forms;
 using MusicPlayer.WinForms.Abstractions;
 using MusicPlayer.WinForms.Controls;
 using MusicPlayer.WinForms.Models;
-using MusicPlayer.WinForms.Services;
+using System.Net.Http;
+
+using System.Text.Json;
+
 
 namespace MusicPlayer.WinForms.Forms;
 
@@ -19,16 +23,21 @@ public partial class MainForm : Form
     private IMusicSource? _currentSource;
     private List<SongInfo> _currentSongs = new();
     private SongInfo? _currentSong;
+    private string? _currentPlayUrl;
     private LyricsForm? _lyricsForm;
     private LyricData? _currentLyric;
     private List<string> _recentPlays = new();
 
+    private Dictionary<string, PlatformCapability> _capabilities = new();
+
+    private readonly HttpClient _capHttp = new() { Timeout = TimeSpan.FromSeconds(5) };
+
     public MainForm()
     {
         _settings = new SettingsService();
-        _shortcuts = new ShortcutManager();
         _player = new PlayerService();
         _sourceManager = new MusicSourceManager();
+        _shortcuts = new ShortcutManager();
         _playlistManager = new PlaylistManager();
 
         InitializeComponent();
@@ -37,7 +46,7 @@ public partial class MainForm : Form
         _player.PlaybackEnded += OnPlaybackEnded;
         _player.PlaybackFailed += OnPlaybackFailed;
         _player.Initialize();
-        _player.Volume = 80;
+        _player.Volume = 100; // 固定100%
 
         LoadSources();
         WireEvents();
@@ -57,10 +66,65 @@ public partial class MainForm : Form
         UpdateSourceLabel();
     }
 
-    private void UpdateSourceLabel()
+    private async void UpdateSourceLabel()
     {
         var code = cboSource.SelectedItem?.ToString()?.Split(' ').LastOrDefault()?.Trim('(', ')');
         _currentSource = code != null ? _sourceManager.GetSource(code) : null;
+
+        // 重置地区控件
+        lblRegion.Visible = false;
+        cboRegion.Visible = false;
+
+        if (_currentSource != null && _currentSource is ApiProxyService)
+        {
+            await LoadCapability(_currentSource.Code);
+        }
+    }
+
+    private async Task LoadCapability(string code)
+    {
+        if (_capabilities.TryGetValue(code, out var cap))
+        {
+            ApplyCapability(cap);
+            return;
+        }
+
+        try
+        {
+            var json = await _capHttp.GetStringAsync("http://localhost:8910/api/music/platforms");
+            var list = System.Text.Json.JsonSerializer.Deserialize<PlatformListResponse>(json);
+            if (list?.Data != null)
+            {
+                foreach (var p in list.Data)
+                    _capabilities[p.Code] = p;
+
+                if (_capabilities.TryGetValue(code, out var newCap))
+                    ApplyCapability(newCap);
+            }
+        }
+        catch
+        {
+            // 服务端未启动时静默fallback
+        }
+    }
+
+    private void ApplyCapability(PlatformCapability cap)
+    {
+        // 地区切换
+        if (cap.SupportsRegion)
+        {
+            lblRegion.Visible = true;
+            cboRegion.Visible = true;
+            if (_currentSource is ApiProxyService proxy)
+            {
+                proxy.CurrentRegion = cboRegion.SelectedIndex switch { 0 => "cn", 1 => "us", 2 => "jp", _ => "cn" };
+            }
+        }
+
+        // 歌词菜单
+        var hasLyric = cap.SupportsLyric;
+        menuPlayLyrics.Enabled = hasLyric && _currentSong != null;
+        if (ctxLyrics != null) ctxLyrics.Enabled = hasLyric && _currentSong != null;
     }
 
     private void WireEvents()
@@ -72,13 +136,33 @@ public partial class MainForm : Form
         };
         btnSearch.Click += async (_, _) => await DoSearch();
         cboSource.SelectedIndexChanged += (_, _) => UpdateSourceLabel();
+        cboRegion.SelectedIndexChanged += (_, _) =>
+        {
+            if (_currentSource is ApiProxyService proxy)
+            {
+                proxy.CurrentRegion = cboRegion.SelectedIndex switch { 0 => "cn", 1 => "us", 2 => "jp", _ => "cn" };
+            }
+        };
 
         // 列表交互
         lstSongs.DoubleClick += async (_, _) => await StartPlayback();
+        lstSongs.Click += (_, e) =>
+        {
+            if (lstSongs.SelectedIndices.Count > 0 && _currentSong == null)
+                SetStatus("双击或按 Enter 播放");
+        };
         lstSongs.KeyDown += (_, e) =>
         {
             if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
                 _ = StartPlayback();
+            }
+            else if (e.KeyCode == Keys.Space)
+            {
+                e.SuppressKeyPress = true;
+                _ = TogglePlayPause();
+            }
         };
 
         // 菜单事件
@@ -97,11 +181,13 @@ public partial class MainForm : Form
         menuPlayPrev.Click += async (_, _) => await PlayPrev();
         menuPlayLyrics.Click += async (_, _) => await ShowLyrics();
         menuPlayDownload.Click += async (_, _) => await DownloadCurrentSong();
+          menuPlayCopyUrl.Click += (_, _) => CopyCurrentUrl();
+          ctxCopyUrl.Click += (_, _) => CopyCurrentUrl();
 
         menuToolsDlManager.Click += (_, _) => ShowDownloadManager();
         menuToolsSettings.Click += (_, _) => ShowSettingsForm();
 
-        menuHelpShortcuts.Click += (_, _) => ShowShortcutsHelp();
+
         menuHelpAbout.Click += (_, _) => ShowAboutForm();
 
         // 右键菜单
@@ -111,7 +197,8 @@ public partial class MainForm : Form
 
         // 进度定时器
         timerProgress.Tick += (_, _) => UpdateMenuState();
-    }
+        // 全局快捷键
+            }
 
     // ======== 菜单状态同步 ========
 
@@ -176,6 +263,11 @@ public partial class MainForm : Form
             lstSongs.EndUpdate();
 
             SetStatus($"找到 {result.Songs.Count} 首歌曲 ({_currentSource.Name})");
+              if (result.Songs.Count > 0)
+              {
+                  lstSongs.Items[0].Selected = true;
+                  lstSongs.Focus();
+              }
         }
         catch (Exception ex)
         {
@@ -224,7 +316,8 @@ public partial class MainForm : Form
             if (string.IsNullOrEmpty(url)) { SetStatus($"无法获取播放链接: {song.SongName}"); return; }
 
             _currentSong = song;
-            var success = await _player.PlayAsync(url, song.SongId);
+            _currentPlayUrl = url;
+              var success = await _player.PlayAsync(url, song.SongId);
             if (success)
             {
                 SetStatus($"正在播放: {song.SongName} - {song.ArtistName}");
@@ -413,54 +506,31 @@ public partial class MainForm : Form
         form.ShowDialog(this);
     }
 
-    // ======== 快捷键 ========
+        // ======== 复制播放地址 ========
 
-    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
-    {
-        // 优先让经典菜单处理 Alt 快捷键
-        if ((keyData & Keys.Alt) == Keys.Alt)
-            return base.ProcessCmdKey(ref msg, keyData);
-
-        var action = _shortcuts.MatchShortcut(keyData);
-
-        switch (action)
-        {
-            case "PlayPause":  _ = TogglePlayPause(); return true;
-            case "Search":     btnSearch.PerformClick(); return true;
-            case "ShowLyrics": _ = ShowLyrics(); return true;
-            case "SeekBack":
-                if (_player.IsReady)
-                    _player.SeekTo(Math.Max(0, (int)(_player.PositionMs / 1000) - 5));
-                return true;
-            case "SeekForward":
-                if (_player.IsReady)
-                    _player.SeekTo(Math.Min((int)(_player.LengthMs / 1000), (int)(_player.PositionMs / 1000) + 5));
-                return true;
-            case "VolumeUp":
-                _player.Volume = Math.Min(100, _player.Volume + 5);
-                SetStatus($"音量: {_player.Volume}%");
-                return true;
-            case "VolumeDown":
-                _player.Volume = Math.Max(0, _player.Volume - 5);
-                SetStatus($"音量: {_player.Volume}%");
-                return true;
-            case "Download":   _ = DownloadCurrentSong(); return true;
-            case "OpenFile":   OpenLocalFile(); return true;
-            case "NextTrack":  _ = PlayNext(); return true;
-            case "Mute":
-                _player.Volume = _player.Volume > 0 ? 0 : 80;
-                SetStatus(_player.Volume == 0 ? "已静音" : $"音量: {_player.Volume}%");
-                return true;
-        }
-
-        return base.ProcessCmdKey(ref msg, keyData);
-    }
+      private void CopyCurrentUrl()
+      {
+          if (string.IsNullOrEmpty(_currentPlayUrl))
+          {
+              SetStatus("没有正在播放的歌曲");
+              return;
+          }
+          try
+          {
+              System.Windows.Forms.Clipboard.SetText(_currentPlayUrl);
+              SetStatus("播放地址已复制到剪贴板");
+          }
+          catch (Exception ex)
+          {
+              SetStatus("复制失败: " + ex.Message);
+          }
+      }
 
     // ======== 本地文件 ========
-
-    private void OpenLocalFile()
-    {
-        using var dlg = new OpenFileDialog
+  
+      private void OpenLocalFile()
+      {
+          using var dlg = new OpenFileDialog
         {
             Title = "选择本地音频文件",
             Filter = "音频文件 (*.mp3;*.wav;*.flac;*.ogg)|*.mp3;*.wav;*.flac;*.ogg|所有文件 (*.*)|*.*",
@@ -515,40 +585,14 @@ public partial class MainForm : Form
         }
     }
 
-    private void ShowShortcutsHelp()
-    {
-        var shortcuts = _shortcuts.GetAllConfigs();
-        var lines = shortcuts.Select(s => $"{s.DisplayName}: {FormatKeys(s.CurrentKeys)}");
-        var text = string.Join("\n", lines);
-        MessageBox.Show(text, "快捷键一览", MessageBoxButtons.OK, MessageBoxIcon.Information);
-    }
 
     private void ShowAboutForm()
     {
         using var form = new AboutForm();
         form.ShowDialog(this);
     }
-
-    private static string FormatKeys(Keys keys)
-    {
-        var parts = new List<string>();
-        if ((keys & Keys.Control) == Keys.Control) parts.Add("Ctrl");
-        if ((keys & Keys.Alt) == Keys.Alt) parts.Add("Alt");
-        if ((keys & Keys.Shift) == Keys.Shift) parts.Add("Shift");
-
-        var key = keys & ~Keys.Control & ~Keys.Alt & ~Keys.Shift;
-        parts.Add(key switch
-        {
-            Keys.Space => "Space",
-            Keys.Enter => "Enter",
-            Keys.Left => "←",
-            Keys.Right => "→",
-            Keys.Up => "↑",
-            Keys.Down => "↓",
-            _ => key.ToString(),
-        });
-        return string.Join("+", parts);
-    }
-
-    
 }
+
+
+
+

@@ -7,7 +7,6 @@ namespace MusicPlayer.WinForms.Services;
 
 /// <summary>
 /// 音乐源管理器 — 注册和管理所有音乐平台服务。
-/// 使用 IPlatformStrategy 为每个平台创建对应的 ApiProxyService。
 /// </summary>
 public sealed class MusicSourceManager : IDisposable
 {
@@ -16,12 +15,19 @@ public sealed class MusicSourceManager : IDisposable
 
     public MusicSourceManager()
     {
-        RegisterProxy(new DefaultStrategy("wyy", "网易云音乐"));
-        RegisterProxy(new DefaultStrategy("kw", "酷我音乐"));
+        // 网易云音乐 - 保留直连
+        var wyy = new NeteaseMusicService();
+        _sources[wyy.Code] = wyy;
+        _disposables.Add(wyy);
+
+        // 妖狐API代理平台
+        RegisterProxy(new DefaultStrategy("qq", "QQ音乐"));
         RegisterProxy(new KugouStrategy());
-        RegisterProxy(new QQMusicStrategy());
-        RegisterProxy(new MiguStrategy());
+        RegisterProxy(new DefaultStrategy("kw", "酷我音乐"));
         RegisterProxy(new XimalayaStrategy());
+        RegisterProxy(new AppleStrategy());
+        RegisterProxy(new QQPlusStrategy());
+        RegisterProxy(new TidalStrategy());
     }
 
     private void RegisterProxy(IPlatformStrategy strategy)
@@ -57,3 +63,4 @@ public sealed class MusicSourceManager : IDisposable
         _disposables.Clear();
     }
 }
+

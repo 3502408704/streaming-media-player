@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace MusicPlayer.WinForms.Models;
@@ -20,3 +20,5 @@ public class AppSettings
     [JsonPropertyName("volume")]
     public int Volume { get; set; } = 80;
 }
+
+

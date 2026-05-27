@@ -21,7 +21,7 @@ internal sealed class SettingsForm : Form
     {
         ("128", "标准 (128kbps)"),
         ("320", "高品质 (320kbps)"),
-        ("999", "无损 (FLAC)"),
+        ("999", "最高音质 (平台支持的无损/母带)"),
     };
 
     public SettingsForm(SettingsService settings, ShortcutManager shortcuts)
@@ -276,3 +276,6 @@ internal sealed class SettingsForm : Form
         }
     }
 }
+
+
+

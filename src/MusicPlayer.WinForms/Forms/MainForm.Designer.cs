@@ -21,6 +21,7 @@ partial class MainForm
     private System.Windows.Forms.MenuItem menuPlaySep2;
     private System.Windows.Forms.MenuItem menuPlayLyrics;
     private System.Windows.Forms.MenuItem menuPlayDownload;
+    private System.Windows.Forms.MenuItem menuPlayCopyUrl;
 
     private System.Windows.Forms.MenuItem menuTools;
     private System.Windows.Forms.MenuItem menuToolsDlManager;
@@ -37,6 +38,8 @@ partial class MainForm
     private System.Windows.Forms.ComboBox cboSource;
     private System.Windows.Forms.TextBox txtSearch;
     private System.Windows.Forms.Button btnSearch;
+    private System.Windows.Forms.Label lblRegion;
+    private System.Windows.Forms.ComboBox cboRegion;
 
     // 歌曲列表
     private System.Windows.Forms.ListView lstSongs;
@@ -55,6 +58,7 @@ partial class MainForm
     private System.Windows.Forms.MenuItem ctxDownload;
     private System.Windows.Forms.MenuItem ctxSep1;
     private System.Windows.Forms.MenuItem ctxLyrics;
+    private System.Windows.Forms.MenuItem ctxCopyUrl;
 
     // 定时器
     private System.Windows.Forms.Timer timerProgress;
@@ -92,6 +96,7 @@ partial class MainForm
         menuPlaySep2 = new System.Windows.Forms.MenuItem(); menuPlaySep2.Text = "-";
         menuPlayLyrics = new System.Windows.Forms.MenuItem(); menuPlayLyrics.Text = "歌词(&L)";
         menuPlayDownload = new System.Windows.Forms.MenuItem(); menuPlayDownload.Text = "下载(&D)";
+        menuPlayCopyUrl = new System.Windows.Forms.MenuItem(); menuPlayCopyUrl.Text = "复制播放地址(&C)";
 
         menuPlayback.MenuItems.AddRange(new System.Windows.Forms.MenuItem[] {
             menuPlayPlayPause, menuPlayStop, menuPlaySep1,
@@ -128,9 +133,10 @@ partial class MainForm
         ctxDownload = new System.Windows.Forms.MenuItem(); ctxDownload.Text = "下载(&D)";
         ctxSep1 = new System.Windows.Forms.MenuItem(); ctxSep1.Text = "-";
         ctxLyrics = new System.Windows.Forms.MenuItem(); ctxLyrics.Text = "歌词(&L)";
+        ctxCopyUrl = new System.Windows.Forms.MenuItem(); ctxCopyUrl.Text = "复制播放地址(&C)";
 
         ctxMenu.MenuItems.AddRange(new System.Windows.Forms.MenuItem[] {
-            ctxPlay, ctxDownload, ctxSep1, ctxLyrics
+            ctxPlay, ctxDownload, ctxSep1, ctxLyrics, ctxCopyUrl
         });
 
         // ======== 搜索面板 ========
@@ -159,8 +165,25 @@ partial class MainForm
         btnSearch.Location = new System.Drawing.Point(414, 7);
         btnSearch.Size = new System.Drawing.Size(75, 23);
 
+        lblRegion = new System.Windows.Forms.Label();
+        lblRegion.AutoSize = true;
+        lblRegion.Text = "地区:";
+        lblRegion.Location = new System.Drawing.Point(500, 10);
+        lblRegion.Visible = false;
+        lblRegion.TabStop = false;
+
+        cboRegion = new System.Windows.Forms.ComboBox();
+        cboRegion.TabIndex = 4;
+        cboRegion.AccessibleName = "地区";
+        cboRegion.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        cboRegion.Location = new System.Drawing.Point(544, 8);
+        cboRegion.Size = new System.Drawing.Size(90, 23);
+        cboRegion.Visible = false;
+        cboRegion.Items.AddRange(new object[] { "cn (中国)", "us (美国)", "jp (日本)" });
+        cboRegion.SelectedIndex = 0;
+
         topPanel.Controls.AddRange(new System.Windows.Forms.Control[] {
-            cboSource, txtSearch, btnSearch
+            cboSource, txtSearch, btnSearch, lblRegion, cboRegion
         });
 
         // ======== 歌曲列表 ========
@@ -213,3 +236,4 @@ partial class MainForm
         });
     }
 }
+
