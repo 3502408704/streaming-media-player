@@ -94,20 +94,37 @@ public class QQMusicHandler : MusicApiBase, IMusicApiHandler
     public async Task<(bool, string, LyricResult?)> GetLyricAsync(string id)
     {
         var url = _baseUrl + "/api/qqmusic/v2?key=" + _apiKey + "&type=lrc&mid=" + id + "&format=json";
-        var json = await GetAsync(url);
-        if (json == null) return (false, "请求失败", null);
+        string? json;
+        using (var hc = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(15) })
+        {
+            hc.DefaultRequestHeaders.UserAgent.ParseAdd("YaohuApiServer/1.0");
+            try { json = await hc.GetStringAsync(url); }
+            catch { return (false, "请求失败", null); }
+        }
 
         try
         {
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
             if (!TryCode(root, out var err)) return (false, err, null);
-            var data = root.TryGetProperty("data", out var d) ? d : root;
-            return (true, "", new LyricResult
+            if (!root.TryGetProperty("data", out var data)) return (false, "未找到歌词数据", null);
+
+            string lyric;
+            string? tlyric = null;
+
+            if (data.ValueKind == JsonValueKind.String)
             {
-                Lyric = Str(data, "lyric") ?? "",
-                TLyric = Str(data, "tlyric"),
-            });
+                // data 直接是歌词文本字符串
+                lyric = data.GetString() ?? "";
+            }
+            else
+            {
+                // data 是对象: { lyric: "...", tlyric: "..." }
+                lyric = Str(data, "lyric") ?? "";
+                tlyric = Str(data, "tlyric");
+            }
+
+            return (true, "", new LyricResult { Lyric = lyric, TLyric = tlyric });
         }
         catch { return (false, "解析失败", null); }
     }
