@@ -6,7 +6,7 @@ public sealed class QQPlusStrategy : IPlatformStrategy
 {
     public string PlatformCode => "qq_plus";
     public string PlatformName => "QQ音乐增强版";
-    public bool SupportsLyrics => false;
+    public bool SupportsLyrics => true;
 
     public string? ExtractId(JsonElement item)
     {
@@ -24,3 +24,4 @@ public sealed class QQPlusStrategy : IPlatformStrategy
             extra.Mid = midEl.GetString();
     }
 }
+

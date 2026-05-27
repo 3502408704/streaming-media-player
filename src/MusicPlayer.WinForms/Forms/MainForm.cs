@@ -164,11 +164,6 @@ public partial class MainForm : Form
                 e.SuppressKeyPress = true;
                 _ = StartPlayback();
             }
-            else if (e.KeyCode == Keys.Space)
-            {
-                e.SuppressKeyPress = true;
-                _ = TogglePlayPause();
-            }
         };
 
         // 菜单事件
@@ -186,6 +181,7 @@ public partial class MainForm : Form
         menuPlayNext.Click += async (_, _) => await PlayNext();
         menuPlayPrev.Click += async (_, _) => await PlayPrev();
         menuPlayLyrics.Click += async (_, _) => await ShowLyrics();
+        menuPlaySpeakLyric.Click += (_, _) => AnnounceLyric();
         menuPlayDownload.Click += async (_, _) => await DownloadCurrentSong();
           menuPlayCopyUrl.Click += (_, _) => CopyCurrentUrl();
           ctxCopyUrl.Click += (_, _) => CopyCurrentUrl();
@@ -200,6 +196,7 @@ public partial class MainForm : Form
         ctxPlay.Click += async (_, _) => await StartPlayback();
         ctxDownload.Click += async (_, _) => await DownloadCurrentSong();
         ctxLyrics.Click += async (_, _) => await ShowLyrics();
+        ctxSpeakLyric.Click += (_, _) => AnnounceLyric();
 
         // 进度定时器
         timerProgress.Tick += (_, _) => UpdateMenuState();
@@ -335,16 +332,10 @@ public partial class MainForm : Form
 
         if (_currentSong != null && ReferenceEquals(song, _currentSong))
         {
-            if (_player.State == PlaybackState.Playing)
-            {
-                _player.Pause();
-                return;
-            }
-            if (_player.State == PlaybackState.Paused)
-            {
-                _player.Resume();
-                return;
-            }
+            // 双击同一首歌：停止并重新播放
+            _player.Stop();
+            _currentSong = null;
+            _currentLyric = null;
         }
 
         SetStatus($"正在获取链接: {song.SongName}");

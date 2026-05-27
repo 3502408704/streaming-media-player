@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+	<meta name="theme-color" content="#1E78FF">
+	<link rel="dns-prefetch" href="//api.yaohud.cn">
+	<link rel="preconnect" href="//api.yaohud.cn" crossorigin>
+	<title>酷狗个人信息获取-带Token刷新-妖狐数据开放API接口</title>
+	<meta name="keywords" content="酷狗个人信息获取-带Token刷新,酷狗个人信息获取-带Token刷新接口文档,妖狐数据开放API接口,开放API,开放接口,api接口,免费api,妖狐api">
+	<meta name="description" content="接口用于刷新酷狗用户的登录Token，获取用户详细信息。">
+	<meta name="robots" content="all">
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="酷狗个人信息获取-带Token刷新-妖狐数据开放API接口">
+	<meta property="og:title" content="酷狗个人信息获取-带Token刷新-妖狐数据开放API接口">
+	<meta property="og:description" content="接口用于刷新酷狗用户的登录Token，获取用户详细信息。">
+	<meta property="og:url" content="https://api.yaohud.cn">
+	<meta property="og:image" content="/assets/img/mial.jpg">
+	<meta name="apple-mobile-web-app-title" content="酷狗个人信息获取-带Token刷新-妖狐数据开放API接口">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<meta name="msapplication-TileColor" content="#1E78FF">
+	<link rel="icon" href="/assets/img/mial.jpg">
+	<link rel="apple-touch-icon" href="/assets/img/mial.jpg">
+	<link rel="stylesheet" href="/user/css/pace.css">
+	<link rel="stylesheet" href="/themes/default_Pro/assets/css/style.css">
+	<link rel="stylesheet" href="/themes/default_Pro/assets/css/responsive.css">
+	<script src="/user/js/pace.min.js"></script>
+	<script src="/themes/default_Pro/assets/vendor/jquery.min.js"></script>
+	<!--[if lt IE 9]>
+    <script src="/themes/default_Pro/assets/vendor/html5.min.js"></script>
+    <script src="/themes/default_Pro/assets/vendor/respond.js"></script>
+    <![endif]-->
+	<style>
+			</style>
+</head>
+
+<body>
+	<div class="main-page-wrapper">
+		<header class="theme-main-menu sticky-menu theme-menu-one shadow-sm">
+			<div class="inner-content">
+				<div class="d-flex align-items-center">
+					<div class="logo order-xxl-0"><a href="/" class="d-block"><img src="/assets/img/logo.png" alt="妖狐数据开放API接口" title="酷狗个人信息获取-带Token刷新-妖狐数据开放API接口"></a></div>
+					<div class="right-widget d-flex align-items-center ms-auto order-xxl-3">
+													<form action="/type/" class="d-none d-xxl-inline-block me-5 hover-anim">
+								<div class="input-group">
+									<input type="text" name="so" class="form-control form-control-sm bg-light small py-2 ps-5" placeholder="搜索..." required="required" oninvalid="setCustomValidity('请输入要搜索的关键词');" oninput="setCustomValidity('');">
+									<div class="input-group-append" style="color: #8b95a5;z-index: 999;position: absolute;left: 20px;top: 8px;width: 16px;height: 16px;"><i class="fas fa-search fa-sm"></i>
+									</div>
+								</div>
+							</form>
+												<button class="menu-search-btn tran3s me-4 d-block d-xxl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasTop" aria-controls="offcanvasTop"><i class="bi bi-search"></i></button>
+													<a href="/user/login" class="text-muted tran3s ripple-btn d-none d-xxl-block me-4">登录</a>
+							<a href="/user/register" class="req-demo-btn-reg tran3s ripple-btn d-none d-xxl-block">免费注册</a>
+											</div>
+					<nav class="navbar navbar-expand-xxl order-xxl-2">
+						<button class="navbar-toggler d-block d-xxl-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+							<span></span>
+						</button>
+						<div class="collapse navbar-collapse" id="navbarNav">
+							<ul class="navbar-nav">
+								<li class="d-block d-xxl-none">
+									<div class="logo"><a href="/"><img src="/assets/img/logo.png" alt="妖狐数据开放API接口" title="酷狗个人信息获取-带Token刷新-妖狐数据开放API接口"></a></div>
+								</li>
+								<li class="nav-item">
+									<a class="nav-link" href="/" role="button">首页</a>
+								</li>
+								<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle" href="/type/" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-ui-radios-grid small me-1"></i>API <i class="fa fa-angle-down"></i></a>
+									<ul class="dropdown-menu">
+										<!--li><a class="dropdown-item" id="menu" href="/type/all"><span>所有产品</span></a></li-->
+										<li><a class="dropdown-item" id="menu" href="/type/all"><span>所有产品</span></a></li><li><a class="dropdown-item" id="menu" href="/type/vip"><span><i class="fab fa-vimeo-v text-danger me-2"></i>专业版会员专区</span></a></li><li><a class="dropdown-item" id="menu" href="/type/11"><span>AI大模型</span></a></li><li><a class="dropdown-item" id="menu" href="/type/6"><span>图片相关</span></a></li><li><a class="dropdown-item" id="menu" href="/type/2"><span>音乐服务</span></a></li><li><a class="dropdown-item" id="menu" href="/type/1"><span>信息查询</span></a></li><li><a class="dropdown-item" id="menu" href="/type/10"><span>视频解析</span></a></li><li><a class="dropdown-item" id="menu" href="/type/3"><span>实用工具</span></a></li><li><a class="dropdown-item" id="menu" href="/type/5"><span>智能数据</span></a></li><li><a class="dropdown-item" id="menu" href="/type/13"><span>趣味娱乐</span></a></li><li><a class="dropdown-item" id="menu" href="/type/12"><span>哔哩哔哩</span></a></li><li><a class="dropdown-item" id="menu" href="/type/8"><span>其他</span></a></li><li><a class="dropdown-item" id="menu" href="/type/free"><span>免费产品</span></a></li>									</ul>
+								</li>
+								<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle" href="/blog/" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">动态 <i class="fa fa-angle-down"></i></a>
+									<ul class="dropdown-menu">
+										<!--li><a class="dropdown-item" id="menu" href="/blog/"><span>全部文章</span></a></li-->
+										<li><a class="dropdown-item" id="menu" href="/blog/all"><span>全部文章</span></a></li><li><a class="dropdown-item" id="menu" href="/blog/top"><span>文章</span></a></li><li><a class="dropdown-item" id="menu" href="/blog/news"><span>行业资讯</span></a></li><li><a class="dropdown-item" id="menu" href="/blog/help"><span>帮助</span></a></li>									</ul>
+								</li>
+								<li class="nav-item dropdown active">
+									<a class="nav-link dropdown-toggle" href="/doc/" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">文档中心 <i class="fa fa-angle-down"></i></a>
+									<ul class="dropdown-menu">
+										<a class="dropdown-item active" href="/doc/" id="menu"><span>产品文档</span></a>
+										<a class="dropdown-item" href="/help/" id="menu"><span>帮助文档</span></a>
+									</ul>
+								</li>
+																	<li class="nav-item">
+										<a class="nav-link" href="/vip/" role="button"><i class="fab fa-vimeo-v text-danger"></i> 专业版会员</a>
+									</li>
+																<li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle" href="about" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">关于 <i class="fa fa-angle-down"></i></a>
+									<ul class="dropdown-menu">
+										<a class="dropdown-item" href="/about/" id="menu"><span>关于妖狐数据开放API接口</span></a>
+										<a class="dropdown-item" href="/contact/" id="menu"><span>联系我们</span></a>
+										<a class="dropdown-item" href="/demand/" id="menu"><span>提交需求</span></a>
+									</ul>
+								</li>
+																<li class="nav-item dropdown">
+							        	<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">更多 <i class="fa fa-angle-down"></i></a>
+							        	<ul class="dropdown-menu">
+							                <li class="dropdown-submenu dropdown">
+							                	<a class="dropdown-item dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" href="#"><span>开源项目</span></a>
+							                	<ul class="dropdown-menu">
+							                	        <li><a class="dropdown-item" href="https://api.yaohud.cn/tool/music" target="_blank" rel="nofollow">HTML5播放器组件JS</a></li>
+									            </ul>
+							                </li>
+							                <li class="dropdown-submenu dropdown">
+							                	<a class="dropdown-item dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" href="#"><span>站长工具</span></a>
+							                	<ul class="dropdown-menu">
+							                	    <li><a class="dropdown-item" href="/tool/music">音乐搜索下载</a></li>
+							                	    <li><a class="dropdown-item" href="/tool/beian">网站域名备案信息查询</a></li>
+							                	    <li><a class="dropdown-item" href="/tool/ping">多节点ping-网站测速</a></li>
+
+
+									            </ul>
+							                </li>
+							                <li><a class="dropdown-item" href="hhttps://wanghun.top/" target="_blank" rel="nofollow">妖狐api</a></li>
+						                </ul>
+						            </li>								<!--
+						            <li class="nav-item dropdown">
+							        	<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">English <i class="fa fa-angle-down"></i></a>
+							        	<ul class="dropdown-menu">
+							                <li><a href="/" class="dropdown-item active"><span>简体中文</span></a></li>
+							                <li><a href="/?lang=zh" class="dropdown-item"><span>中文繁体</span></a></li>
+							                <li><a href="/?lang=English" class="dropdown-item"><span>English</span></a></li>
+						                </ul>
+						            </li> -->
+							</ul>
+							<div class="mobile-content d-block d-xxl-none mt-35">
+								<div class="d-flex flex-column align-items-center justify-content-center mt-10">
+																			<a href="/user/login" class="req-demo-btn tran3s ripple-btn mb-3">登录</a>
+										<a href="/user/register" class="req-demo-btn-reg tran3s ripple-btn mb-3">免费注册</a>
+																	</div>
+							</div>
+						</div>
+					</nav>
+				</div>
+			</div>
+		</header>
+		<div class="offcanvas offcanvas-top justify-content-center site-search shadow-lg border-0" tabindex="-1" id="offcanvasTop">
+			<div class="container col-lg-5">
+				<form action="/type/">
+					<input class="search-input-s" type="text" name='so' placeholder="搜索关键字..." required="required" oninvalid="setCustomValidity('请输入要搜索的关键词');" oninput="setCustomValidity('');">
+					<button class="search-btn" type="submit"><i class="fa fa-search"></i></button>
+				</form>
+			</div>
+		</div><div class="theme-inner-banner doc">
+    <div class="container" data-aos="fade-right">
+        <h2 class="intro text-md-start">文档中心</h2>
+        <p class="intro text-md-start">
+            基于OpenAPI规范的标准化技术文档枢纽，提供版本化、交互式、机器可读的API全生命周期管理解决方案。
+        </p>
+    </div>
+    <img src="/assets/Sinco/images/shape/shape_38.svg" alt="" class="shapes shape-one">
+    <img src="/assets/Sinco/images/shape/shape_39.svg" alt="" class="shapes shape-two">
+</div>
+
+<div class="pr-details-one pt-30 lg-mt-0 pb-70 lg-pb-50" style="background: linear-gradient( #fff,#f5f6fa);">
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-3 mb-lg-5" id="panel_list" data-aos="fade-right">
+                <div class="card mb-4 border-0 px-2 py-1 rounded-2 bg-white shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 fw-bold text-primary">产品目录</h6>
+                    </div>
+                    <div class="card-body doc-overflow my-1" style="overflow-y: auto;">
+                        <div class="panel-group">
+                            <div class="panel panel-default">
+                                            <div class="panel-heading">
+                                                    <a href="#" class="text-reset text-decoration-none" link="collapse" rel="external nofollow" data-toggle="collapse" data-target="#chanel_0" aria-expanded="false"><h6 class="panel-title"><i class="fas float-right fa-angle-right"></i> AI大模型</h6></a>
+                                            </div>
+                                            <div class="collapse  in panel-collapse" id="chanel_0">
+                                                <div class="list-group mb-2">
+                                                <a href="/doc/99" class="list-group-item list-group-item-action border-0 px-2 py-1 ">ChatGPT - 5.4 - mini</a><a href="/doc/98" class="list-group-item list-group-item-action border-0 px-2 py-1 ">DeepSeek-V4-flash (思考)</a><a href="/doc/80" class="list-group-item list-group-item-action border-0 px-2 py-1 ">Claude_Sonnet_4</a><a href="/doc/30" class="list-group-item list-group-item-action border-0 px-2 py-1 ">AI画图-v3-部分人员开放(GPT-image-2/Nano Banana Pro)</a><a href="/doc/63" class="list-group-item list-group-item-action border-0 px-2 py-1 ">AI聊天模型(极速)</a><a href="/doc/61" class="list-group-item list-group-item-action border-0 px-2 py-1 ">ChatGPT - 5.3 - codex</a><a href="/doc/64" class="list-group-item list-group-item-action border-0 px-2 py-1 ">角色预设—最高传递权限[key隔离]</a><a href="/doc/86" class="list-group-item list-group-item-action border-0 px-2 py-1 ">千问Qwen3-Coder-480B-A35B-Instruct</a><a href="/doc/85" class="list-group-item list-group-item-action border-0 px-2 py-1 ">谷歌gemini-3-flash-preview (思考)</a><a href="/doc/82" class="list-group-item list-group-item-action border-0 px-2 py-1 ">专业版会员免费绘图</a><a href="/doc/81" class="list-group-item list-group-item-action border-0 px-2 py-1 ">不知名绘图(免费)</a><a href="/doc/15" class="list-group-item list-group-item-action border-0 px-2 py-1 ">智能Ai机器人聊天-普通模型</a><a href="/doc/60" class="list-group-item list-group-item-action border-0 px-2 py-1 ">DeepSeek-V3.2-Exp</a>
+                                                </div>
+                                            </div>
+                                        </div><div class="panel panel-default">
+                                            <div class="panel-heading">
+                                                    <a href="#" class="text-reset text-decoration-none" link="collapse" rel="external nofollow" data-toggle="collapse" data-target="#chanel_1" aria-expanded="false"><h6 class="panel-title"><i class="fas float-right fa-angle-right"></i> 图片相关</h6></a>
+                                            </div>
+                                            <div class="collapse  in panel-collapse" id="chanel_1">
+                                                <div class="list-group mb-2">
+                                                <a href="/doc/40" class="list-group-item list-group-item-action border-0 px-2 py-1 ">堆糖搜图</a><a href="/doc/73" class="list-group-item list-group-item-action border-0 px-2 py-1 ">随机二次元（设备自适应版）</a><a href="/doc/72" class="list-group-item list-group-item-action border-0 px-2 py-1 ">随机二次元 AI 图（1080*1920 分辨率）</a><a href="/doc/68" class="list-group-item list-group-item-action border-0 px-2 py-1 ">pixivic 图片实时搜索-V2版</a><a href="/doc/11" class="list-group-item list-group-item-action border-0 px-2 py-1 ">pixivic - R18</a><a href="/doc/46" class="list-group-item list-group-item-action border-0 px-2 py-1 ">斗图表情包制作</a><a href="/doc/22" class="list-group-item list-group-item-action border-0 px-2 py-1 ">p站  - R18搜索</a><a href="/doc/34" class="list-group-item list-group-item-action border-0 px-2 py-1 ">智能高清搜图-内置多个图片提供</a><a href="/doc/35" class="list-group-item list-group-item-action border-0 px-2 py-1 ">文字转二维码[支持自定义logo图]</a><a href="/doc/19" class="list-group-item list-group-item-action border-0 px-2 py-1 ">随机动漫</a>
+                                                </div>
+                                            </div>
+                                        </div><div class="panel panel-default">
+                                            <div class="panel-heading">
+                                                    <a href="#" class="text-reset text-decoration-none" link="collapse" rel="external nofollow" data-toggle="collapse" data-target="#chanel_2" aria-expanded="false"><h6 class="panel-title"><i class="fas float-right fa-angle-right"></i> 音乐服务</h6></a>
+                                            </div>
+                                            <div class="collapse  in panel-collapse" id="chanel_2">
+                                                <div class="list-group mb-2">
+                                                <a href="/doc/100" class="list-group-item list-group-item-action border-0 px-2 py-1 ">tidal 多选点歌</a><a href="/doc/83" class="list-group-item list-group-item-action border-0 px-2 py-1 ">酷狗 多选点歌(支持vip和自定义音质)</a><a href="/doc/84" class="list-group-item list-group-item-action border-0 px-2 py-1 ">apple/苹果 多选点歌(支持vip)</a><a href="/doc/47" class="list-group-item list-group-item-action border-0 px-2 py-1 ">酷我 多选点歌(支持vip和自定义音质)</a><a href="/doc/54" class="list-group-item list-group-item-action border-0 px-2 py-1 ">QQ 多选点歌(支持vip和自定义音质)</a><a href="/doc/2" class="list-group-item list-group-item-action border-0 px-2 py-1 ">QQ 全能解析</a><a href="/doc/65" class="list-group-item list-group-item-action border-0 px-2 py-1 ">喜马拉雅 多选点歌</a><a href="/doc/48" class="list-group-item list-group-item-action border-0 px-2 py-1 ">网易 多选点歌(支持vip和自定义音质)</a><a href="/doc/25" class="list-group-item list-group-item-action border-0 px-2 py-1 ">QQ 多选点歌(免费)</a><a href="/doc/32" class="list-group-item list-group-item-action border-0 px-2 py-1 ">网易 多选点歌(免费)</a><a href="/doc/33" class="list-group-item list-group-item-action border-0 px-2 py-1 ">聚合歌词全能解析</a>
+                                                </div>
+                                            </div>
+                                        </div><div class="panel panel-default">
+                                            <div class="panel-heading">
+                                                    <a href="#" class="text-reset text-decoration-none" link="collapse" rel="external nofollow" data-toggle="collapse" data-target="#chanel_3" aria-expanded="false"><h6 class="panel-title"><i class="fas float-right fa-angle-right"></i> 信息查询</h6></a>
+                                            </div>
+                                            <div class="collapse  in panel-collapse" id="chanel_3">
+                                                <div class="list-group mb-2">
+                                                <a href="/doc/43" class="list-group-item list-group-item-action border-0 px-2 py-1 ">超级ping-内置Geo-IP 地址库(本地节点:上海数据中心/湖北襄阳)</a><a href="/doc/45" class="list-group-item list-group-item-action border-0 px-2 py-1 ">崩坏：星穹铁道-数据来源[米游社观测枢:图鉴]</a><a href="/doc/10" class="list-group-item list-group-item-action border-0 px-2 py-1 ">原神  - 数据来源[米游社观测枢:图鉴]</a><a href="/doc/74" class="list-group-item list-group-item-action border-0 px-2 py-1 ">火车查询（中国铁路官方数据源）</a><a href="/doc/28" class="list-group-item list-group-item-action border-0 px-2 py-1 ">垃圾分类</a><a href="/doc/4" class="list-group-item list-group-item-action border-0 px-2 py-1 ">ICP备案查询-支持更新最新域名查询结果</a><a href="/doc/13" class="list-group-item list-group-item-action border-0 px-2 py-1 ">搜狗搜索(更新新版)</a><a href="/doc/3" class="list-group-item list-group-item-action border-0 px-2 py-1 ">whois查询</a><a href="/doc/44" class="list-group-item list-group-item-action border-0 px-2 py-1 ">Geo-IP 地址库</a><a href="/doc/12" class="list-group-item list-group-item-action border-0 px-2 py-1 ">百度搜索</a><a href="/doc/14" class="list-group-item list-group-item-action border-0 px-2 py-1 ">IP138地址查询</a><a href="/doc/6" class="list-group-item list-group-item-action border-0 px-2 py-1 ">获取QQ基本信息</a>
+                                                </div>
+                                            </div>
+                                        </div><div class="panel panel-default">
+                                            <div class="panel-heading">
+                                                    <a href="#" class="text-reset text-decoration-none" link="collapse" rel="external nofollow" data-toggle="collapse" data-target="#chanel_4" aria-expanded="false"><h6 class="panel-title"><i class="fas float-right fa-angle-right"></i> 视频解析</h6></a>
+                                            </div>
+                                            <div class="collapse  in panel-collapse" id="chanel_4">
+                                                <div class="list-group mb-2">
+                                                <a href="/doc/26" class="list-group-item list-group-item-action border-0 px-2 py-1 ">短视频去水印解析(聚合)---可自动识别链接</a><a href="/doc/59" class="list-group-item list-group-item-action border-0 px-2 py-1 ">微博视频直链解析</a><a href="/doc/56" class="list-group-item list-group-item-action border-0 px-2 py-1 ">抖音视频直链解析</a>
+                                                </div>
+                                            </div>
+                                        </div><div class="panel panel-default">
+                                            <div class="panel-heading">
+                                                    <a href="#" class="text-reset text-decoration-none" link="collapse" rel="external nofollow" data-toggle="collapse" data-target="#chanel_5" aria-expanded="false"><h6 class="panel-title"><i class="fas float-right fa-angle-right"></i> 实用工具</h6></a>
+                                            </div>
+                                            <div class="collapse  in panel-collapse" id="chanel_5">
+                                                <div class="list-group mb-2">
+                                                <a href="/doc/78" class="list-group-item list-group-item-action border-0 px-2 py-1 ">番茄动漫搜索</a><a href="/doc/75" class="list-group-item list-group-item-action border-0 px-2 py-1 ">通用多平台邮箱发送接口（支持 QQ、网易等主流邮箱）</a><a href="/doc/18" class="list-group-item list-group-item-action border-0 px-2 py-1 ">全网免费影视动漫查询_(内置极速解析接口)</a><a href="/doc/58" class="list-group-item list-group-item-action border-0 px-2 py-1 ">图片验证码在线生成</a><a href="/doc/53" class="list-group-item list-group-item-action border-0 px-2 py-1 ">文字转语音助手-支持多音色</a><a href="/doc/50" class="list-group-item list-group-item-action border-0 px-2 py-1 ">m3u8视频解析(极速解析)</a><a href="/doc/17" class="list-group-item list-group-item-action border-0 px-2 py-1 ">智能翻译(支持全国28总语言查询)</a>
+                                                </div>
+                                            </div>
+                                        </div><div class="panel panel-default">
+                                            <div class="panel-heading">
+                                                    <a href="#" class="text-reset text-decoration-none" link="collapse" rel="external nofollow" data-toggle="collapse" data-target="#chanel_6" aria-expanded="false"><h6 class="panel-title"><i class="fas float-right fa-angle-right"></i> 智能数据</h6></a>
+                                            </div>
+                                            <div class="collapse  in panel-collapse" id="chanel_6">
+                                                <div class="list-group mb-2">
+                                                <a href="/doc/79" class="list-group-item list-group-item-action border-0 px-2 py-1 ">OCR图片文字识别接口</a><a href="/doc/23" class="list-group-item list-group-item-action border-0 px-2 py-1 ">快递查询</a><a href="/doc/52" class="list-group-item list-group-item-action border-0 px-2 py-1 ">历史上的今天</a><a href="/doc/27" class="list-group-item list-group-item-action border-0 px-2 py-1 ">敏感-违禁词检测接口[新版]</a><a href="/doc/21" class="list-group-item list-group-item-action border-0 px-2 py-1 ">历史详细天气全维数据获取</a><a href="/doc/20" class="list-group-item list-group-item-action border-0 px-2 py-1 ">15日全球逐天详细天气预报查询</a><a href="/doc/7" class="list-group-item list-group-item-action border-0 px-2 py-1 ">域名安全检测</a>
+                                                </div>
+                                            </div>
+                                        </div><div class="panel panel-default">
+                                            <div class="panel-heading">
+                                                    <a href="#" class="text-reset text-decoration-none" link="collapse" rel="external nofollow" data-toggle="collapse" data-target="#chanel_7" aria-expanded="false"><h6 class="panel-title"><i class="fas float-right fa-angle-right"></i> 趣味娱乐</h6></a>
+                                            </div>
+                                            <div class="collapse  in panel-collapse" id="chanel_7">
+                                                <div class="list-group mb-2">
+                                                <a href="/doc/88" class="list-group-item list-group-item-action border-0 px-2 py-1 ">成语接龙</a><a href="/doc/87" class="list-group-item list-group-item-action border-0 px-2 py-1 ">塔罗牌</a><a href="/doc/76" class="list-group-item list-group-item-action border-0 px-2 py-1 ">星座运势</a><a href="/doc/42" class="list-group-item list-group-item-action border-0 px-2 py-1 ">王者战力查询</a>
+                                                </div>
+                                            </div>
+                                        </div><div class="panel panel-default">
+                                            <div class="panel-heading">
+                                                    <a href="#" class="text-reset text-decoration-none" link="collapse" rel="external nofollow" data-toggle="collapse" data-target="#chanel_8" aria-expanded="false"><h6 class="panel-title"><i class="fas float-right fa-angle-right"></i> 哔哩哔哩</h6></a>
+                                            </div>
+                                            <div class="collapse  in panel-collapse" id="chanel_8">
+                                                <div class="list-group mb-2">
+                                                <a href="/doc/57" class="list-group-item list-group-item-action border-0 px-2 py-1 ">哔哩哔哩视频直链解析接口</a><a href="/doc/38" class="list-group-item list-group-item-action border-0 px-2 py-1 ">最新哔哩动态获取</a><a href="/doc/16" class="list-group-item list-group-item-action border-0 px-2 py-1 ">哔哩视频/番剧搜索</a><a href="/doc/39" class="list-group-item list-group-item-action border-0 px-2 py-1 ">哔哩av链接转bv</a><a href="/doc/36" class="list-group-item list-group-item-action border-0 px-2 py-1 ">哔哩bv链接转av</a>
+                                                </div>
+                                            </div>
+                                        </div><div class="panel panel-default">
+                                            <div class="panel-heading">
+                                                    <a href="#" class="text-decoration-none" link="collapse" rel="external nofollow" data-toggle="collapse" data-target="#chanel_9" aria-expanded="true"><h6 class="panel-title"><i class="fas float-right fa-angle-down"></i> 其他</h6></a>
+                                            </div>
+                                            <div class="collapse show in panel-collapse" id="chanel_9">
+                                                <div class="list-group mb-2">
+                                                <a href="/doc/94" class="list-group-item list-group-item-action border-0 px-2 py-1 active">酷狗个人信息获取-带Token刷新</a><a href="/doc/93" class="list-group-item list-group-item-action border-0 px-2 py-1 ">酷狗music扫码获取ck</a><a href="/doc/92" class="list-group-item list-group-item-action border-0 px-2 py-1 ">QQmusic扫码获取ck</a><a href="/doc/91" class="list-group-item list-group-item-action border-0 px-2 py-1 ">QQmusic个人信息</a><a href="/doc/90" class="list-group-item list-group-item-action border-0 px-2 py-1 ">QQ业务查询</a><a href="/doc/71" class="list-group-item list-group-item-action border-0 px-2 py-1 ">成语查询接口</a><a href="/doc/70" class="list-group-item list-group-item-action border-0 px-2 py-1 ">以图搜番(测试)</a><a href="/doc/41" class="list-group-item list-group-item-action border-0 px-2 py-1 ">网站信息</a><a href="/doc/55" class="list-group-item list-group-item-action border-0 px-2 py-1 ">QQ  cookie刷新</a><a href="/doc/1" class="list-group-item list-group-item-action border-0 px-2 py-1 ">随机语录/随机一言</a><a href="/doc/8" class="list-group-item list-group-item-action border-0 px-2 py-1 ">土味情话</a><a href="/doc/9" class="list-group-item list-group-item-action border-0 px-2 py-1 ">爱情语录</a>
+                                                </div>
+                                            </div>
+                                        </div>                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-9" id="doc_body">
+                <div class="wrapper ps-xxl-2 pe-xxl-2 ms-xxl-3 me-xxl-3">
+                    <div class="row gx-xxl-5 mb-25 rounded-2 shadow p-4 bg-white" data-aos="fade-up">
+                        <div class="col-lg-4 bg-light p-3 mb-3 mb-lg-0 border-tertiary text-center appicon justify-content-center align-items-center" style="border-radius: 3%;display: grid;">
+                            <div class="div-for-svg">
+                                <svg t="1652871867871" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="48442" width="48" height="48"><path d="M382.301659 491.669854l82.419512 214.790244h-34.965854l-19.980488-54.946342h-92.409756l-19.980488 54.946342h-32.468292l82.419512-214.790244h34.965854z m17.482926 129.87317l-34.965853-97.404878-37.463415 97.404878h72.429268zM574.613854 491.669854c49.95122 0 77.42439 22.478049 77.42439 64.936585 0 44.956098-24.97561 64.936585-77.42439 64.936585h-54.946342v82.419513h-32.468292v-214.790244h87.414634z m-54.946342 102.4h52.448781c14.985366 0 27.473171-2.497561 34.965853-9.990244 7.492683-4.995122 9.990244-14.985366 9.990244-29.970732 0-12.487805-4.995122-22.478049-12.487805-27.473171-7.492683-4.995122-19.980488-9.990244-34.965853-9.990244h-52.448781v77.424391zM714.477268 491.669854v214.790244h-32.468292v-214.790244h32.468292z" p-id="48443" fill="#48b0f7"></path><path d="M751.940683 876.294244h-499.512195c-134.868293 0-244.760976-109.892683-244.760976-244.760976 0-99.902439 62.439024-192.312195 152.35122-227.278048 27.473171-149.853659 162.341463-262.243902 317.190244-262.243903 129.873171 0 252.253659 82.419512 297.209756 202.302439 124.878049 22.478049 219.785366 134.868293 219.785366 267.239024 0 134.868293-102.4 249.756098-242.263415 264.741464 2.497561 0 0 0 0 0z m-274.731707-696.819512c-142.360976 0-262.243902 104.897561-282.224391 244.760975 0 7.492683-4.995122 12.487805-12.487805 14.985366-79.921951 27.473171-137.365854 107.395122-137.365853 194.809756 0 112.390244 92.409756 204.8 204.8 204.8h499.512195c117.385366-14.985366 207.297561-114.887805 207.297561-229.775609 0-117.385366-84.917073-217.287805-197.307317-232.273171-7.492683 0-12.487805-4.995122-14.985366-12.487805-37.463415-109.892683-147.356098-184.819512-267.239024-184.819512z" p-id="48444" fill="#48b0f7"></path></svg>                            </div>
+                                                    </div>
+                        <div class="col-lg-8">
+                            <div class="project-info ps-xl-3">
+                                <div class="title-style-five d-flex align-items-center">
+                                    <h2 class="main-title text-truncate float-start me-3">酷狗个人信息获取-带Token刷新</h2>
+                                    <span class="badge badge-success me-2">正常</span>                                                                        <span class="badge badge-danger me-2">免费</span>                                </div>
+                                <div class="text-wrapper pt-3 md-pt-20">
+                                    <p>
+                                        接口用于刷新酷狗用户的登录Token，获取用户详细信息。                                    </p>
+                                </div>
+                                <div class="row gx-xxl-5">
+                                    <div class="col-sm-4 mb-0">
+                                        <div class="pt-title">
+                                            更新日期
+                                        </div>
+                                        <div class="pt-text">
+                                            2026-04-10                                        </div>
+                                    </div>
+                                                                        <div class="col-sm-4 mb-0">
+                                        <div class="pt-title">
+                                            调用权限
+                                        </div>
+                                        <div class="pt-text">
+                                            正常                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mb-0">
+                                        <div class="pt-title">
+                                            每日限制
+                                        </div>
+                                        <div class="pt-text">
+                                            10000次                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mb-0">
+                                        <div class="pt-title">
+                                            请求频率限制
+                                        </div>
+                                        <div class="pt-text">
+                                            3秒1次                                        </div>
+                                    </div>
+                                                                    </div>
+                                <ul class="d-flex social-icon style-none mt-20">
+                                                                                                                <li class="me-3"><button type="button" class="btn btn-sm btn-outline-success" onclick="new bootstrap.Tab('#btn-debug').show()">免费接入</button></li>
+                                                                                                        </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row gx-xxl-5 mb-100 rounded-2 shadow p-4 pt-3 bg-white" data-aos="fade-up">
+                        <ul class="nav nav-tabs apitab">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-bs-toggle="tab" data-bs-target="#paydoc" type="button" role="tab" aria-controls="paydoc" aria-selected="true" href="#paydoc">计费说明</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" data-bs-target="#doc" type="button" role="tab" aria-controls="doc" aria-selected="true" href="#doc">API文档</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" data-bs-target="#errcode" type="button" role="tab" aria-controls="errcode" aria-selected="false" href="#errcode">错误码参照</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" data-bs-target="#demo" type="button" role="tab" aria-controls="demo" aria-selected="false" href="#demo">示例代码</a>
+                            </li>
+                                                            <li class="nav-item">
+                                    <a class="nav-link" data-bs-toggle="tab" data-bs-target="#debug" type="button" role="tab" aria-controls="debug" aria-selected="false" href="#debug" id='btn-debug'><i class="fas fa-location-arrow fa-sm fa-fw"></i> 在线调试</a>
+                                </li>
+                                                                                        <li class="nav-item">
+                                    <a class="nav-link" data-bs-toggle="tab" data-bs-target="#comments" type="button" role="tab" aria-controls="comments" aria-selected="false" href="#comments"><i class="fas fa-pen fa-sm fa-fw"></i> 发表评论</a>
+                                </li>
+                                                    </ul>
+                        <div class="tab-content p-3">
+                            <div class="tab-pane show fade active apibox" id="paydoc">
+                                                                                                                                                                                                                                                                                                                                        <h2 class="fs-6 fw-bold my-3 border-start border-4 border-info ps-2">请求限制：</h2>
+                                <table class="table table-bordered table-responsive table-sm">
+                                    <tbody>
+                                        <tr class="table-light firstRow">
+                                            <th>免费/测试用户请求频率限制</th>
+                                            <th>请求频率总限制</th>
+                                                                                        <th>每日请求次数总限制</th>
+                                        </tr>
+                                        <tr>
+                                            <td>1秒10次 <span class="badge badge-warning me-2">每个免费用户的QPS总限制</span></td>
+                                            <td>3秒1次 <span class="badge badge-warning me-2">每个用户QPS总限制</span></td>
+                                                                                        <td>10000 (次) <span class="badge badge-warning me-2">每个用户每日请求总次数</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <h2 class="fs-6 fw-bold my-3 border-start border-4 border-info ps-2">其他准入要求：</h2>
+                                                                                                    <li class="small mb-2"><span class="badge badge-success me-2">账户余额/点数</span>计费的用户，不限制每日请求次数和QPS
+                                    </li>
+                                                                                                    <li class="small mb-2"><span class="badge badge-info me-2">次数包</span>计费的用户，不限制每日请求次数和QPS
+                                    </li>
+                                                                                                                            </div>
+                            <div class="tab-pane fade apibox" id="doc">
+                                <p class="small">
+                                    接口地址：<span class="fw-normal lightblue"><a href="https://api.yaohud.cn/api/music/kg_refresh" target="_blank">https://api.yaohud.cn/api/music/kg_refresh</a></span>
+                                </p>
+                                <p class="small">
+                                    返回格式：<span class="fw-normal">application/json</span>
+                                </p>
+                                <p class="small">
+                                    请求方式：<span class="fw-normal"><span class="badge badge-primary me-2">HTTP</span><span class="badge badge-danger">GET</span></span></span>
+                                </p>
+                                <p class="small">
+                                    请求示例：<span class="fw-normal">https://api.yaohud.cn/api/music/kg_refresh?key=你的密钥</span>
+                                </p>
+                                <h2 class="mb-3">请求参数说明：</h2>
+<table class="table table-bordered">
+    <tbody>
+        <tr class="table-light firstRow">
+            <th>名称</th>
+            <th>必填</th>
+            <th>类型</th>
+            <th>示例值</th>
+            <th>说明</th>
+        </tr>
+        <tr>
+            <td><strong>key</strong></td>
+            <td><span class="text-danger">是</span></td>
+            <td>string</td>
+            <td><code>5985959595959559</code></td>
+            <td>接口密钥,在控制台-&gt;密钥管理查看</td>
+        </tr>
+        <tr>
+            <td><strong>token</strong></td>
+            <td><span class="text-danger">是</span></td>
+            <td>string</td>
+            <td><code>abc123xyz...</code></td>
+            <td>酷狗登录Token</td>
+        </tr>
+        <tr>
+            <td><strong>userid</strong></td>
+            <td><span class="text-success">是</span></td>
+            <td>string</td>
+            <td><code>123456789</code></td>
+            <td>用户ID</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 class="mb-3">返回示例（成功）：</h2>
+<div class="card">
+    <div class="card-body">
+        <pre class="bg-dark text-white p-3 rounded" style="overflow-x: auto;">
+{
+    <span style="color: #f687b3;">"code"</span>: <span style="color: #63b3ed;">200</span>,
+    <span style="color: #f687b3;">"msg"</span>: <span style="color: #68d391;">"刷新Token成功！"</span>,
+    <span style="color: #f687b3;">"data"</span>: {
+        <span style="color: #f687b3;">"userid"</span>: <span style="color: #63b3ed;">123456789</span>,
+        <span style="color: #f687b3;">"username"</span>: <span style="color: #68d391;">"用户昵称"</span>,
+        <span style="color: #f687b3;">"nickname"</span>: <span style="color: #68d391;">"用户昵称"</span>,
+        <span style="color: #f687b3;">"token"</span>: <span style="color: #68d391;">"新Token值"</span>,
+        <span style="color: #f687b3;">"t1"</span>: <span style="color: #68d391;">"新Token值"</span>,
+        <span style="color: #f687b3;">"vip_type"</span>: <span style="color: #68d391;">"SVIP"</span>,
+        <span style="color: #f687b3;">"is_vip"</span>: <span style="color: #63b3ed;">1</span>,
+        <span style="color: #f687b3;">"sex"</span>: <span style="color: #63b3ed;">1</span>,
+        <span style="color: #f687b3;">"pic"</span>: <span style="color: #68d391;">"http://xxx.com/avatar.jpg"</span>,
+        <span style="color: #f687b3;">"exp"</span>: <span style="color: #63b3ed;">10000</span>,
+        <span style="color: #f687b3;">"score"</span>: <span style="color: #63b3ed;">5000</span>,
+        <span style="color: #f687b3;">"vip_end_time"</span>: <span style="color: #68d391;">"2025-12-31 23:59:59"</span>,
+        <span style="color: #f687b3;">"su_vip_end_time"</span>: <span style="color: #68d391;">"2026-12-31 23:59:59"</span>,
+        <span style="color: #f687b3;">"listen_end_time"</span>: <span style="color: #68d391;">"2025-06-30 23:59:59"</span>,
+        <span style="color: #f687b3;">"m_type"</span>: <span style="color: #63b3ed;">1</span>,
+        <span style="color: #f687b3;">"y_type"</span>: <span style="color: #63b3ed;">1</span>,
+        <span style="color: #f687b3;">"qq"</span>: <span style="color: #63b3ed;">1</span>,
+        <span style="color: #f687b3;">"mobile"</span>: <span style="color: #63b3ed;">1</span>,
+        <span style="color: #f687b3;">"wechat"</span>: <span style="color: #63b3ed;">0</span>
+    },
+    <span style="color: #f687b3;">"text"</span>: {
+        <span style="color: #f687b3;">"是否VIP"</span>: <span style="color: #68d391;">"VIP"</span>,
+        <span style="color: #f687b3;">"VIP类型"</span>: <span style="color: #68d391;">"SVIP"</span>,
+        <span style="color: #f687b3;">"用户类型"</span>: <span style="color: #68d391;">"SVIP"</span>,
+        <span style="color: #f687b3;">"性别"</span>: <span style="color: #68d391;">"男"</span>,
+        <span style="color: #f687b3;">"昵称"</span>: <span style="color: #68d391;">"用户昵称"</span>,
+        <span style="color: #f687b3;">"是否绑定QQ"</span>: <span style="color: #68d391;">"已绑定"</span>,
+        <span style="color: #f687b3;">"是否绑定手机"</span>: <span style="color: #68d391;">"已绑定"</span>,
+        <span style="color: #f687b3;">"是否绑定微信"</span>: <span style="color: #68d391;">"未绑定"</span>,
+        <span style="color: #f687b3;">"M会员类型"</span>: <span style="color: #68d391;">"M会员"</span>,
+        <span style="color: #f687b3;">"Y会员类型"</span>: <span style="color: #68d391;">"Y会员"</span>,
+        <span style="color: #f687b3;">"听歌会员类型"</span>: <span style="color: #68d391;">"听歌会员"</span>,
+        <span style="color: #f687b3;">"漫游类型"</span>: <span style="color: #68d391;">"已漫游"</span>,
+        <span style="color: #f687b3;">"头像URL"</span>: <span style="color: #68d391;">"http://xxx.com/avatar.jpg"</span>,
+        <span style="color: #f687b3;">"经验值"</span>: <span style="color: #63b3ed;">10000</span>,
+        <span style="color: #f687b3;">"积分"</span>: <span style="color: #63b3ed;">5000</span>,
+        <span style="color: #f687b3;">"Token"</span>: <span style="color: #68d391;">"新Token值"</span>
+    }
+}
+        </pre>
+    </div>
+</div>
+
+<h2 class="mb-3 mt-4">返回示例（失败）：</h2>
+<div class="card">
+    <div class="card-body">
+        <pre class="bg-dark text-white p-3 rounded" style="overflow-x: auto;">
+{
+    <span style="color: #f687b3;">"code"</span>: <span style="color: #63b3ed;">20010</span>,
+    <span style="color: #f687b3;">"msg"</span>: <span style="color: #68d391;">"刷新Token失败：Token无效或已过期"</span>,
+    <span style="color: #f687b3;">"data"</span>: <span style="color: #63b3ed;">null</span>
+}
+        </pre>
+    </div>
+</div>
+
+<h2 class="mb-3 mt-4">返回字段说明：</h2>
+<table class="table table-bordered">
+    <tbody>
+        <tr class="table-light firstRow">
+            <th>字段</th>
+            <th>类型</th>
+            <th>说明</th>
+        </tr>
+        <tr>
+            <td><strong>code</strong></td>
+            <td>int</td>
+            <td>状态码：200=成功，其他=失败</td>
+        </tr>
+        <tr>
+            <td><strong>msg</strong></td>
+            <td>string</td>
+            <td>提示信息</td>
+        </tr>
+        <tr>
+            <td><strong>data</strong></td>
+            <td>object</td>
+            <td>返回的原始数据对象</td>
+        </tr>
+        <tr>
+            <td><strong>data.userid</strong></td>
+            <td>string</td>
+            <td>用户ID</td>
+        </tr>
+        <tr>
+            <td><strong>data.username</strong></td>
+            <td>string</td>
+            <td>用户名</td>
+        </tr>
+        <tr>
+            <td><strong>data.nickname</strong></td>
+            <td>string</td>
+            <td>用户昵称</td>
+        </tr>
+        <tr>
+            <td><strong>data.token / data.t1</strong></td>
+            <td>string</td>
+            <td>新的登录Token</td>
+        </tr>
+        <tr>
+            <td><strong>data.vip_type</strong></td>
+            <td>string</td>
+            <td>VIP类型：普通用户/VIP/SVIP</td>
+        </tr>
+        <tr>
+            <td><strong>data.is_vip</strong></td>
+            <td>int</td>
+            <td>是否VIP：0=非VIP，1=VIP</td>
+        </tr>
+        <tr>
+            <td><strong>data.sex</strong></td>
+            <td>int</td>
+            <td>性别：0=保密，1=男，2=女</td>
+        </tr>
+        <tr>
+            <td><strong>data.pic</strong></td>
+            <td>string</td>
+            <td>用户头像URL</td>
+        </tr>
+        <tr>
+            <td><strong>data.exp</strong></td>
+            <td>int</td>
+            <td>经验值</td>
+        </tr>
+        <tr>
+            <td><strong>data.score</strong></td>
+            <td>int</td>
+            <td>积分</td>
+        </tr>
+        <tr>
+            <td><strong>data.vip_end_time</strong></td>
+            <td>string</td>
+            <td>VIP到期时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.su_vip_end_time</strong></td>
+            <td>string</td>
+            <td>超级VIP到期时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.m_type</strong></td>
+            <td>int</td>
+            <td>M会员类型：0=非M会员，1=M会员</td>
+        </tr>
+        <tr>
+            <td><strong>data.y_type</strong></td>
+            <td>int</td>
+            <td>Y会员类型：0=非Y会员，1=Y会员</td>
+        </tr>
+        <tr>
+            <td><strong>data.listen_type</strong></td>
+            <td>int</td>
+            <td>听歌会员类型：0=非听歌会员，1=听歌会员</td>
+        </tr>
+        <tr>
+            <td><strong>data.roam_type</strong></td>
+            <td>int</td>
+            <td>漫游状态：0=未漫游，1=已漫游</td>
+        </tr>
+        <tr>
+            <td><strong>data.qq</strong></td>
+            <td>int</td>
+            <td>QQ绑定状态：0=未绑定，1=已绑定</td>
+        </tr>
+        <tr>
+            <td><strong>data.mobile</strong></td>
+            <td>int</td>
+            <td>手机绑定状态：0=未绑定，1=已绑定</td>
+        </tr>
+        <tr>
+            <td><strong>data.wechat</strong></td>
+            <td>int</td>
+            <td>微信绑定状态：0=未绑定，1=已绑定</td>
+        </tr>
+        <tr>
+            <td><strong>data.birthday</strong></td>
+            <td>string</td>
+            <td>生日日期</td>
+        </tr>
+        <tr>
+            <td><strong>data.birthday_mmdd</strong></td>
+            <td>string</td>
+            <td>生日月日（如：0501）</td>
+        </tr>
+        <tr>
+            <td><strong>data.reg_time</strong></td>
+            <td>string</td>
+            <td>注册时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.reg_date</strong></td>
+            <td>string</td>
+            <td>注册日期</td>
+        </tr>
+        <tr>
+            <td><strong>data.vip_token</strong></td>
+            <td>string</td>
+            <td>VIP令牌</td>
+        </tr>
+        <tr>
+            <td><strong>data.m_end_time</strong></td>
+            <td>string</td>
+            <td>M会员到期时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.listen_end_time</strong></td>
+            <td>string</td>
+            <td>听歌会员到期时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.bookvip_end_time</strong></td>
+            <td>string</td>
+            <td>听书VIP到期时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.bookvip_valid</strong></td>
+            <td>int</td>
+            <td>听书VIP有效性：0=无效，1=有效</td>
+        </tr>
+        <tr>
+            <td><strong>data.roam_end_time</strong></td>
+            <td>string</td>
+            <td>漫游到期时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.servertime</strong></td>
+            <td>int</td>
+            <td>服务器时间戳</td>
+        </tr>
+        <tr>
+            <td><strong>data.exp_time</strong></td>
+            <td>string</td>
+            <td>过期时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.m_is_old</strong></td>
+            <td>int</td>
+            <td>是否M老用户：0=新用户，1=老用户</td>
+        </tr>
+        <tr>
+            <td><strong>data.bc_code</strong></td>
+            <td>string</td>
+            <td>BC码</td>
+        </tr>
+        <tr>
+            <td><strong>data.arttoy_avatar</strong></td>
+            <td>string</td>
+            <td>手办头像URL</td>
+        </tr>
+        <tr>
+            <td><strong>data.secu_params</strong></td>
+            <td>string</td>
+            <td>安全参数</td>
+        </tr>
+        <tr>
+            <td><strong>data.su_vip_begin_time</strong></td>
+            <td>string</td>
+            <td>超级VIP开始时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.roam_begin_time</strong></td>
+            <td>string</td>
+            <td>漫游开始时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.m_begin_time</strong></td>
+            <td>string</td>
+            <td>M会员开始时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.vip_begin_time</strong></td>
+            <td>string</td>
+            <td>VIP开始时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.listen_begin_time</strong></td>
+            <td>string</td>
+            <td>听歌会员开始时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.su_vip_y_endtime</strong></td>
+            <td>string</td>
+            <td>超级VIP年卡到期时间</td>
+        </tr>
+        <tr>
+            <td><strong>data.su_vip_clearday</strong></td>
+            <td>string</td>
+            <td>超级VIP清除日</td>
+        </tr>
+        <tr>
+            <td><strong>data.roam_list</strong></td>
+            <td>array</td>
+            <td>漫游列表</td>
+        </tr>
+        <tr>
+            <td><strong>data.user_y_type</strong></td>
+            <td>int</td>
+            <td>用户Y类型</td>
+        </tr>
+        <tr>
+            <td><strong>data.expire_date</strong></td>
+            <td>string</td>
+            <td>Token过期日期</td>
+        </tr>
+        <tr>
+            <td><strong>data.expire_timestamp</strong></td>
+            <td>int</td>
+            <td>Token过期时间戳</td>
+        </tr>
+        <tr>
+            <td><strong>data.current_date</strong></td>
+            <td>string</td>
+            <td>当前服务器日期</td>
+        </tr>
+        <tr>
+            <td><strong>data.current_timestamp</strong></td>
+            <td>int</td>
+            <td>当前服务器时间戳</td>
+        </tr>
+        <tr>
+            <td><strong>text</strong></td>
+            <td>object</td>
+            <td>格式化后的文本数据，包含所有字段的中文说明</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 class="mb-3 mt-4">错误码说明：</h2>
+<table class="table table-bordered">
+    <tbody>
+        <tr class="table-light firstRow">
+            <th>错误码</th>
+            <th>说明</th>
+        </tr>
+        <tr>
+            <td><code>200</code></td>
+            <td>请求成功</td>
+        </tr>
+        <tr>
+            <td><code>20010</code></td>
+            <td>Token无效或已过期</td>
+        </tr>
+        <tr>
+            <td><code>20017</code></td>
+            <td>Token格式错误</td>
+        </tr>
+        <tr>
+            <td><code>20020</code></td>
+            <td>验证码过期</td>
+        </tr>
+        <tr>
+            <td><code>20021</code></td>
+            <td>验证码错误</td>
+        </tr>
+        <tr>
+            <td><code>400</code></td>
+            <td>参数错误（缺少token参数）</td>
+        </tr>
+        <tr>
+            <td><code>500</code></td>
+            <td>服务器错误（请求失败或响应解析失败）</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 class="mb-3 mt-4">调用示例：</h2>
+<div class="card">
+    <div class="card-body">
+        <pre class="bg-light p-3 rounded">
+刷新Token：1cs.php?token=abc123xyz
+带userid：1cs.php?token=abc123xyz&userid=123456789
+日期格式为时间戳：1cs.php?token=abc123xyz&date_format=timestamp
+日期格式为两者：1cs.php?token=abc123xyz&date_format=both
+        </pre>
+    </div>
+</div>
+
+<div class="alert alert-warning mt-4">
+    <strong>注意：</strong>
+    <ul class="mb-0">
+        <li>接口需要有效的 key 参数进行密钥验证</li>
+        <li>Token 是必须的参数，用于刷新登录状态</li>
+        <li>date_format 参数可以控制日期格式，默认返回日期格式</li>
+        <li>text 字段提供了友好的中文格式化输出</li>
+        <li>VIP类型判断逻辑：如果 su_vip_end_time 有值则显示SVIP</li>
+        <li>会员类型映射支持：普通用户、VIP会员、SVIP会员、超级VIP、豪华VIP、钻石VIP</li>
+    </ul>
+</div>
+                                <h2 class="fs-6 fw-bold my-3 border-start border-4 border-info ps-2">返回示例：</h2>
+                                <div class="p-3 well-demo pre-scrollable-demo" id="resjson-demo">
+                                                                    </div>
+                            </div>
+                            <div class="tab-pane fade fade apibox" id="errcode">
+                                                            </div>
+                            <div class="tab-pane fade fade" id="demo">
+                                <ul class="nav nav-tabs">
+                                    <li class="nav-item">
+                                        <a class="nav-link active" data-toggle="tab" href="#php">PHP</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" href="#js">JavaScript</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" href="#epl">易语言</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" href="#java">JAVA</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" href="#go">GO</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" href="#Python">Python</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" href="#Nodejs">Nodejs</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" href="#c1">C</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" href="#c2">C++</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" href="#c3">C#</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" href="#vb">VB</a>
+                                    </li>
+                                </ul>
+                                <div class="tab-content">
+                                    <div class="tab-pane show fade active" id="php">
+                                        <pre class="pre-scrollable"><code id="phpcode" class="language-php line-numbers" style="white-space: pre-wrap">
+&lt;?php
+/**
+ * API请求DEMO
+ * 
+ * 本demo支持常见的HTTP请求方法(GET/POST/PUT/DELETE等)
+ */
+
+ //基本配置
+$api_key = '你的接口密钥，登录控制台后在密钥管理页面申请';
+$secret_key = '';
+
+// API请求示例：
+try {
+    $client = new ApiClient($api_key, $secret_key);
+    $client->setTimeout(10);
+    $client->setVerifySSL(false); // 关闭SSL验证
+
+    // GET请求示例
+    echo "=== 开始GET请求 ===\n";
+    $response = $client->get('https://api.yaohud.cn/api/music/kg_refresh', [
+        'key' => $api_key,
+        'key2' => '其他参数'
+    ]);
+    print_r($response);
+    //print_r($client->getLastRequestInfo());
+    /* 
+    // POST表单示例
+    echo "\n=== 开始POST请求 ===\n";
+    $response = $client->post('接口地址', [
+        'key' => $api_key,
+        'key2' => '其他参数'
+    ]);
+    print_r($response);
+    print_r($client->getLastRequestInfo());
+
+    // POST JSON示例
+    echo "\n=== 开始POST JSON请求 ===\n";
+    $response = $client->postJson('接口地址', [
+        'key' => $api_key,
+        'key2' => '其他参数'
+    ]);
+    print_r($response);
+    print_r($client->getLastRequestInfo());
+     */
+} catch (ApiClientException $e) {
+    echo "API请求错误: " . $e->getMessage();
+    if ($e->getCode() > 0) {
+        echo " (HTTP状态码: " . $e->getCode() . ")";
+    }
+    print_r($client->getLastRequestInfo() ?? []);
+}
+
+/**
+ * API客户端类
+ * 
+ * 提供了一个简单的HTTP API客户端实现,支持常见的HTTP请求方法(GET/POST/PUT/DELETE等)
+ * 具有以下主要功能:
+ * - 支持 API 密钥和签名认证
+ * - 可配置请求超时和SSL验证
+ * - 支持自定义请求头
+ * - 支持表单和JSON格式的请求体
+ * - 自动解析响应结果
+ * - 提供详细的请求信息记录
+ * 
+ * 使用示例:
+ * ```
+ * $client = new ApiClient('https://api.example.com', 'api_key', 'secret_key');
+ * $response = $client->get('/users', ['page' => 1]);
+ * ```
+ * 
+ * @throws ApiClientException 当API请求失败时抛出异常
+ */
+class ApiClient
+{
+    private $apiKey;
+    private $secretKey;
+    private $timeout = 30;
+    private $verifySSL = true;
+    private $lastRequestInfo = [];
+    private $defaultHeaders = [];
+
+    /**
+     * 构造函数
+     * 
+     * @param string $apiKey  API密钥（可选）
+     * @param string $secretKey 签名密钥（可选）
+     */
+    public function __construct(string $apiKey = '', string $secretKey = '')
+    {
+        $this->apiKey = $apiKey;
+        $this->secretKey = $secretKey;
+    }
+
+    /**
+     * 设置请求超时时间（秒）
+     */
+    public function setTimeout(int $seconds): self
+    {
+        $this->timeout = $seconds;
+        return $this;
+    }
+
+    /**
+     * 设置是否验证SSL证书
+     */
+    public function setVerifySSL(bool $verify): self
+    {
+        $this->verifySSL = $verify;
+        return $this;
+    }
+
+    /**
+     * 添加默认请求头
+     */
+    public function addDefaultHeader(string $name, string $value): self
+    {
+        $this->defaultHeaders[$name] = $value;
+        return $this;
+    }
+
+    /**
+     * 发送GET请求
+     * 
+     * @param string $endpoint 接口端点
+     * @param array  $query    查询参数
+     * @param array  $headers  额外请求头
+     */
+    public function get(string $endpoint, array $query = [], array $headers = []): array
+    {
+        return $this->request('GET', $endpoint, [
+            'query' => $query,
+            'headers' => $headers
+        ]);
+    }
+
+    /**
+     * 发送POST请求（表单格式）
+     * 
+     * @param string $endpoint 接口端点
+     * @param array  $data     POST数据
+     * @param array  $headers  额外请求头
+     */
+    public function post(string $endpoint, array $data = [], array $headers = []): array
+    {
+        return $this->request('POST', $endpoint, [
+            'form_data' => $data,
+            'headers' => $headers
+        ]);
+    }
+
+    /**
+     * 发送POST请求（JSON格式）
+     * 
+     * @param string $endpoint 接口端点
+     * @param array  $data     POST数据
+     * @param array  $headers  额外请求头
+     */
+    public function postJson(string $endpoint, array $data = [], array $headers = []): array
+    {
+        return $this->request('POST', $endpoint, [
+            'json' => $data,
+            'headers' => array_merge(['Content-Type' => 'application/json'], $headers)
+        ]);
+    }
+
+    /**
+     * 发送PUT请求
+     */
+    public function put(string $endpoint, array $data = [], array $headers = []): array
+    {
+        return $this->request('PUT', $endpoint, [
+            'json' => $data,
+            'headers' => $headers
+        ]);
+    }
+
+    /**
+     * 发送DELETE请求
+     */
+    public function delete(string $endpoint, array $data = [], array $headers = []): array
+    {
+        return $this->request('DELETE', $endpoint, [
+            'json' => $data,
+            'headers' => $headers
+        ]);
+    }
+
+    /**
+     * 获取最后一次请求的详细信息
+     */
+    public function getLastRequestInfo(): array
+    {
+        return $this->lastRequestInfo;
+    }
+
+    /**
+     * 基础请求方法
+     */
+    private function request(string $method, string $endpoint, array $options = []): array
+    {
+        // 初始化cURL
+        $ch = curl_init();
+        $url = ltrim($endpoint, '/');
+
+        // 准备请求头
+        $headers = $this->prepareHeaders($options['headers'] ?? []);
+
+        // 处理查询参数
+        if (!empty($options['query'])) {
+            $url .= '?' . http_build_query($options['query']);
+        }
+
+        // 处理请求体
+        $postData = null;
+        if (isset($options['form_data'])) {
+            $postData = http_build_query($options['form_data']);
+            $headers[] = 'Content-Type: application/x-www-form-urlencoded';
+        } elseif (isset($options['json'])) {
+            $postData = json_encode($options['json']);
+            $headers[] = 'Content-Type: application/json';
+        }
+
+        // 设置cURL选项
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CUSTOMREQUEST => $method,
+            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_TIMEOUT => $this->timeout,
+            CURLOPT_SSL_VERIFYPEER => $this->verifySSL,
+            CURLOPT_SSL_VERIFYHOST => $this->verifySSL,
+            CURLOPT_HEADER => true,
+        ]);
+
+        if ($method !== 'GET' && $postData !== null) {
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
+        }
+
+        // 执行请求
+        $response = curl_exec($ch);
+        $error = curl_error($ch);
+        $info = $this->lastRequestInfo = curl_getinfo($ch);
+        curl_close($ch);
+
+        // 处理错误
+        if ($error) {
+            throw new ApiClientException("cURL请求失败: " . $error);
+        }
+
+        // 分离响应头和响应体
+        $headerSize = $info['header_size'];
+        $responseHeaders = substr($response, 0, $headerSize);
+        $responseBody = substr($response, $headerSize);
+
+        // 解析响应
+        $result = json_decode($responseBody, true) ?? $responseBody;
+
+        // 检查HTTP状态码
+        if ($info['http_code'] >= 400) {
+            $errorMsg = is_array($result) ? ($result['message'] ?? $responseBody) : $responseBody;
+            throw new ApiClientException("API请求失败: " . $errorMsg, $info['http_code']);
+        }
+
+        return [
+            'status' => $info['http_code'],
+            'headers' => $this->parseHeaders($responseHeaders),
+            'data' => $result
+        ];
+    }
+
+    /**
+     * 准备请求头（自动添加签名）
+     */
+    private function prepareHeaders(array $headers): array
+    {
+        // 合并默认头
+        $headers = array_merge($this->defaultHeaders, $headers);
+
+        // 添加签名头
+        if ($this->apiKey && $this->secretKey) {
+            $timestamp = time();
+            $signString = "key={$this->apiKey}&amp;timestamp={$timestamp}";
+            $signature = hash_hmac('sha256', $signString, $this->secretKey);
+
+            $headers['X-Api-Key'] = $this->apiKey;
+            $headers['X-Api-Timestamp'] = $timestamp;
+            $headers['X-Api-Sign'] = $signature;
+        }
+
+        // 转换为cURL格式
+        $curlHeaders = [];
+        foreach ($headers as $name => $value) {
+            $curlHeaders[] = "$name: $value";
+        }
+
+        return $curlHeaders;
+    }
+
+    /**
+     * 解析响应头
+     */
+    private function parseHeaders(string $headers): array
+    {
+        $parsed = [];
+        foreach (explode("\r\n", $headers) as $i => $line) {
+            if ($i === 0) {
+                $parsed['HTTP_CODE'] = $line;
+            } else {
+                $parts = explode(': ', $line, 2);
+                if (count($parts) === 2) {
+                    $parsed[$parts[0]] = $parts[1];
+                }
+            }
+        }
+        return $parsed;
+    }
+}
+
+class ApiClientException extends \Exception
+{
+    // 自定义异常类
+}
+
+
+
+
+</code></pre>
+                                    </div>
+                                    <div class="tab-pane fade fade" id="js">
+                                        <pre class="pre-scrollable"><code id="jscode" class="language-js line-numbers" style="white-space: pre-wrap">
+//jQuery-Ajax
+$.ajax({
+	url: &#x27;https://api.yaohud.cn/api/music/kg_refresh&#x27;,
+	data: {
+	//接口参数，一行一个，可按照接口文档-请求参数 的参数填写，或者直接复制开发工具下面的测试代码。
+		key: &#x27;你的接口密钥，登录控制台后在密钥管理页面申请&#x27;,
+		参数名: &#x27;参数值&#x27;,
+
+	},
+	type: &#x27;GET&#x27;, //请求协议（GET或POST），一般默认GET，部分接口需要POST请求，根据实际情况修改为POST即可。
+	dataType: &#x27;json&#x27;,
+	success: function(data) {
+		console.log(data); //请求成功，输出结果到控制台
+	},
+	timeout: 3000, //超时时间
+	error: function(data) {
+		console.log(&#x27;请求失败&#x27;); //失败处理
+	}
+});
+
+
+</code></pre>
+                                    </div>
+                                    <div class="tab-pane fade fade" id="epl">
+                                        <div id="ecode">
+                                            <div class="frame_out ebackcolor9" onmouseover="this.style.border='1px dashed red';codetool1.style.borderBottom='1px dashed red'" onmouseout="this.style.border='1px dashed #CCCCCC';codetool1.style.borderBottom='1px dashed #CCCCCC'" style="border: 1px dashed rgb(204, 204, 204);">
+                                                <div class="frame_up" id="codetool1" style="border-bottom: 1px dashed rgb(204, 204, 204);"><input type="button" onclick="copyecode(1,'代码复制成功，请直接在\u6613\u8bed\u8a00里粘贴即可');" value="　复制代码　" class="btn btn-success">&nbsp;&nbsp;&nbsp;&nbsp;<input type="button" onclick="QhShow(1);" id="QhShow1" value="　纯文本模式　" class="btn btn-primary"></div>
+                                                <div id="codetxt1_a" style="display: " class="frame_show ebackcolor9">
+                                                    <table border="1" cellspacing="0" style="margin-bottom: 0px;table-layout:auto; border-width:0px;margin-top:4px; width:0px;">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="eHeadercolor Rowheight">子程序名</td>
+                                                                <td class="eHeadercolor Rowheight">返回值类型</td>
+                                                                <td class="eHeadercolor Rowheight">公开</td>
+                                                                <td colspan="3" class="eHeadercolor Rowheight">备 注</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="eProcolor Rowheight">__启动窗口_创建完毕</td>
+                                                                <td class="eTypecolor Rowheight">&nbsp;</td>
+                                                                <td class="Rowheight eTickcolor" align="center">&nbsp;</td>
+                                                                <td colspan="3" class="Remarkscolor Rowheight"></td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table> <span class="Remarkscolor">' 添加并使用《精易模块》<br></span><span class="funccolor">Send_API</span> <span class="conscolor">(</span><span class="conscolor">)</span><br>
+                                                    <table border="1" cellspacing="0" style="margin-bottom: 0px;table-layout:auto; border-width:0px;margin-top:4px; width:0px;">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="eHeadercolor Rowheight">子程序名</td>
+                                                                <td class="eHeadercolor Rowheight">返回值类型</td>
+                                                                <td class="eHeadercolor Rowheight">公开</td>
+                                                                <td colspan="3" class="eHeadercolor Rowheight">备 注</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="eProcolor Rowheight">Send_API</td>
+                                                                <td class="eTypecolor Rowheight">&nbsp;</td>
+                                                                <td class="Rowheight eTickcolor" align="center">&nbsp;</td>
+                                                                <td colspan="3" class="Remarkscolor Rowheight"></td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                    <table border="1" cellspacing="0" style="margin-bottom: 0px;table-layout:auto;border-width: 0px; margin-top: 4px;width:0px;">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="eVariableheadcolor Rowheight">变量名</td>
+                                                                <td class="eVariableheadcolor Rowheight">类 型</td>
+                                                                <td class="eVariableheadcolor Rowheight">静态</td>
+                                                                <td class="eVariableheadcolor Rowheight">数组</td>
+                                                                <td class="eVariableheadcolor Rowheight">备 注</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="Variablescolor Rowheight">REQU_Data</td>
+                                                                <td class="eTypecolor Rowheight">文本型</td>
+                                                                <td class="Rowheight eTickcolor" align="center">&nbsp;</td>
+                                                                <td class="eArraycolor Rowheight"></td>
+                                                                <td colspan="3" class="Remarkscolor Rowheight">提交字符串</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="Variablescolor Rowheight">return</td>
+                                                                <td class="eTypecolor Rowheight">文本型</td>
+                                                                <td class="Rowheight eTickcolor" align="center">&nbsp;</td>
+                                                                <td class="eArraycolor Rowheight"></td>
+                                                                <td colspan="3" class="Remarkscolor Rowheight">返回字符串</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="Variablescolor Rowheight">API_URL</td>
+                                                                <td class="eTypecolor Rowheight">文本型</td>
+                                                                <td class="Rowheight eTickcolor" align="center">&nbsp;</td>
+                                                                <td class="eArraycolor Rowheight"></td>
+                                                                <td colspan="3" class="Remarkscolor Rowheight">接口地址</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="Variablescolor Rowheight">API_KEY</td>
+                                                                <td class="eTypecolor Rowheight">文本型</td>
+                                                                <td class="Rowheight eTickcolor" align="center">&nbsp;</td>
+                                                                <td class="eArraycolor Rowheight"></td>
+                                                                <td colspan="3" class="Remarkscolor Rowheight">接口密钥</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>API_URL ＝ <span class="eTxtcolor">“https://api.yaohud.cn/api/music/kg_refresh”</span><br>API_KEY ＝ <span class="eTxtcolor">“你的接口密钥，登录控制台后在密钥管理页面申请”</span><br>REQU_Data ＝ "请求参数，根据接口文档的请求参数来拼接字符串（例a=a&b=b&c=c）"<br>return ＝ <span class="funccolor">编码_Utf8到Ansi</span> <span class="conscolor">(</span><span class="funccolor">网页_访问</span> <span class="conscolor">(</span>API_URL + <span class="eTxtcolor">“?key=”</span> + API_KEY + REQU_Data, , , , , <span class="eTxtcolor">“User-Agent: Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/69.0.3497.100 Safari/537.36”</span><span class="conscolor">)</span>)<br><span class="funccolor">输出调试文本</span> <span class="conscolor">(</span>return<span class="conscolor">)</span><br>
+                                                </div>
+                                                <div id="codetxt1_b" style="display: none"><textarea class="codeshow" id="ecode_1">.版本 2
+
+.子程序 __启动窗口_创建完毕
+'添加并使用《精易模块》
+Send_API ()
+
+.子程序 Send_API
+.局部变量 REQU_Data, 文本型, , , 提交字符串
+.局部变量 return, 文本型, , , 返回字符串
+.局部变量 API_URL, 文本型, , , 接口地址
+.局部变量 API_KEY, 文本型, , , 接口密钥
+
+API_URL ＝ “https://api.yaohud.cn/api/music/kg_refresh”
+API_KEY ＝ “你的接口密钥，登录控制台后在密钥管理页面申请”
+REQU_Data ＝ "请求参数，根据接口文档的请求参数来拼接字符串（例a=a&b=b&c=c）"
+return ＝ 编码_Utf8到Ansi (网页_访问 (API_URL + “key=” + API_KEY + REQU_Data, , , , , “User-Agent: Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/69.0.3497.100 Safari/537.36”))
+输出调试文本 (return)
+
+</textarea></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade fade" id="java">
+                                        <pre class="pre-scrollable"><code class="language-java line-numbers" style="white-space: pre-wrap">
+import java.io.BufferedReader; 
+import java.io.InputStreamReader; 
+import java.net.HttpURLConnection; 
+import java.net.URL; 
+ 
+public class Test { 
+    public static void main(String[] args) { 
+        try { 
+            URL url = new URL(&quot;https://api.yaohud.cn/api/music/kg_refresh?key=你的接口密钥，登录控制台后在密钥管理页面申请&quot;); 
+            HttpURLConnection connection = (HttpURLConnection)url.openConnection(); 
+ 
+            // 设置请求方式
+            connection.setRequestMethod(&quot;GET&quot;); 
+            connection.connect(); 
+ 
+            // 获取响应码
+            int responseCode = connection.getResponseCode(); 
+            if (responseCode == HttpURLConnection.HTTP_OK) { 
+                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream())); 
+                String line; 
+                while ((line = reader.readLine()) != null) { 
+                    // 读取到的内容给line变量 
+                    System.out.println(line); 
+                } 
+                reader.close(); 
+            } 
+        } catch (Exception e) { 
+            e.printStackTrace(); 
+        } 
+    } 
+}
+
+</code></pre>
+                                    </div>
+                                    <div class="tab-pane fade fade" id="go">
+                                        <pre class="pre-scrollable"><code class="language-js line-numbers" style="white-space: pre-wrap">
+package main
+ 
+import (
+    &quot;fmt&quot;
+    &quot;io/ioutil&quot;
+    &quot;net/http&quot;
+)
+ 
+func main() {
+    // 发起一个GET请求
+    resp, err := http.Get(&quot;https://api.yaohud.cn/api/music/kg_refresh?key=你的接口密钥，登录控制台后在密钥管理页面申请&quot;)
+    if err != nil {
+        fmt.Println(&quot;http get error&quot;, err)
+        return
+    }
+ 
+    // 读取响应结果
+    result, err := ioutil.ReadAll(resp.Body)
+    if err != nil {
+        fmt.Println(&quot;http read error&quot;, err)
+        return
+    }
+ 
+    // 关闭响应结果
+    defer resp.Body.Close()
+ 
+    fmt.Println(string(result))
+}
+
+</code></pre>
+                                    </div>
+                                    <div class="tab-pane fade fade" id="Python">
+                                        <pre class="pre-scrollable"><code class="language-python line-numbers" style="white-space: pre-wrap">
+&#x60;&#x60;&#x60;
+# 导入requests库
+import requests
+ 
+# 设置url
+url = &#x27;https://api.yaohud.cn/api/music/kg_refresh?key=你的接口密钥，登录控制台后在密钥管理页面申请&#x27;
+ 
+# 发送post请求
+response = requests.post(url, data={&#x27;key1&#x27;: &#x27;value1&#x27;, &#x27;key2&#x27;: &#x27;value2&#x27;})
+ 
+# 获取响应内容
+result = response.json()
+ 
+# 打印结果
+print(result)
+&#x60;&#x60;&#x60;
+</code></pre>
+                                    </div>
+                                    <div class="tab-pane fade fade" id="Nodejs">
+                                        <pre class="pre-scrollable"><code class="language-js line-numbers" style="white-space: pre-wrap">
+// 以下是使用Node.js进行GET和POST请求API接口的示例代码：
+
+const https = require(&#x27;https&#x27;);
+const querystring = require(&#x27;querystring&#x27;);
+
+// 定义请求选项
+const options = {
+  hostname: &#x27;api.yaohud.cn&#x27;,
+  path: &#x27;/api/music/kg_refresh&#x27;,
+  method: &#x27;GET&#x27;
+};
+
+// 发送GET请求
+https.get(options, res =&gt; {
+  console.log(&#x60;statusCode: ${res.statusCode}&#x60;);
+
+  res.on(&#x27;data&#x27;, d =&gt; {
+    process.stdout.write(d);
+  });
+}).on(&#x27;error&#x27;, error =&gt; {
+  console.error(error);
+});
+
+// 发送POST请求
+const postData = querystring.stringify({
+  &#x27;key1&#x27;: &#x27;value1&#x27;,
+  &#x27;key2&#x27;: &#x27;value2&#x27;
+});
+
+const postOptions = {
+  hostname: &#x27;api.yaohud.cn&#x27;,
+  path: &#x27;/api/music/kg_refresh&#x27;,
+  method: &#x27;POST&#x27;,
+  headers: {
+    &#x27;Content-Type&#x27;: &#x27;application/x-www-form-urlencoded&#x27;,
+    &#x27;Content-Length&#x27;: Buffer.byteLength(postData)
+  }
+};
+
+const postReq = https.request(postOptions, res =&gt; {
+  console.log(&#x60;statusCode: ${res.statusCode}&#x60;);
+
+  res.on(&#x27;data&#x27;, d =&gt; {
+    process.stdout.write(d);
+  });
+});
+
+postReq.on(&#x27;error&#x27;, error =&gt; {
+  console.error(error);
+});
+
+postReq.write(postData);
+postReq.end();
+/*
+这个示例代码使用Node.js内置的&#x60;https&#x60;模块进行HTTP请求。
+
+首先定义了一个GET请求的选项，然后使用&#x60;https.get()&#x60;方法发送了GET请求。在响应流上注册回调函数，以便在收到响应数据时将其输出到控制台。在出现错误时，也注册了错误处理程序。
+
+类似地，我们也定义了一个POST请求选项，并使用&#x60;https.request()&#x60;方法发送它。需要在请求头中包含适当的&#x60;Content-Type&#x60;和&#x60;Content-Length&#x60;以确保服务器可以正确解析请求体。请求体由&#x60;write()&#x60;方法写入，并在请求结束时通过调用&#x60;end()&#x60;方法通知请求对象已经完成。
+
+注意，此示例默认使用&#x60;querystring&#x60;模块将数据作为x-www-form-urlencoded格式进行编码。如果需要使用其他格式（如JSON），则需要相应地更改请求头和请求体的编码方式。
+
+另外，为了确保HTTPS请求的安全性，您也可以添加其他选项，例如验证服务器证书、设置代理等。
+*/
+
+
+
+
+</code></pre>
+                                    </div>
+                                    <div class="tab-pane fade fade" id="c1">
+                                        <pre class="pre-scrollable"><code class="language-c line-numbers" style="white-space: pre-wrap">
+以下是使用C语言进行GET和POST请求API接口的示例代码：
+
+``` c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <curl/curl.h> // 需要安装curl库
+
+// API地址
+const char* url = "https://api.yaohud.cn/api/music/kg_refresh";
+
+// GET请求
+void getRequest(CURL* curl) {
+    CURLcode res;
+
+    // 设置URL
+    curl_easy_setopt(curl, CURLOPT_URL, url);
+
+    // 执行请求
+    res = curl_easy_perform(curl);
+
+    if(res != CURLE_OK) {
+        fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
+    }
+}
+
+// POST请求
+void postRequest(CURL* curl) {
+    CURLcode res;
+
+    // 设置URL
+    curl_easy_setopt(curl, CURLOPT_URL, url);
+
+    // 设置POST数据
+    const char* postData = "key=你的接口密钥，登录控制台后在密钥管理页面申请&key1=value1";
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, postData);
+
+    // 执行请求
+    res = curl_easy_perform(curl);
+
+    if(res != CURLE_OK) {
+        fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
+    }
+}
+
+int main() {
+    CURL* curl;
+    CURLcode res;
+
+    // 初始化curl
+    curl = curl_easy_init();
+
+    if(curl) {
+        // 设置SSL验证
+        curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L);
+
+        // GET请求
+        getRequest(curl);
+
+        // POST请求
+        postRequest(curl);
+
+        // 清理curl资源
+        curl_easy_cleanup(curl);
+    }
+
+    return 0;
+}
+```
+
+这个示例代码使用了libcurl库进行HTTP请求。
+
+首先，需要设置API地址。然后，基于`CURL`结构体创建curl句柄，并使用`curl_easy_setopt()`函数设置选项。这里设置了SSL验证，以确保请求的安全性。
+
+在GET请求中，只需将URL设置为选项，然后调用`curl_easy_perform()`函数执行请求即可。
+
+在POST请求中，还需要将POST数据作为字符串传递给`CURLOPT_POSTFIELDS`选项。
+
+需要注意的是，为了避免内存泄漏，应该在使用完curl句柄之后调用`curl_easy_cleanup()`函数进行清理。
+
+除了上述示例代码外，libcurl库还提供了更多高级选项，例如处理HTTP头、上传文件等。可以参考文档进行更详细的了解。
+
+
+</code></pre>
+                                    </div>
+                                    <div class="tab-pane fade fade" id="c2">
+                                        <pre class="pre-scrollable"><code class="language-cpp line-numbers" style="white-space: pre-wrap">
+以下是一个使用C++请求API接口的示例代码：
+
+```cpp
+#include <iostream>
+#include <curl/curl.h>
+
+int main() {
+    CURL *curl;
+    CURLcode res;
+    std::string url = "https://api.yaohud.cn/api/music/kg_refresh?key=你的接口密钥，登录控制台后在密钥管理页面申请";
+    std::string response;
+
+    curl = curl_easy_init();
+    if (curl) {
+        curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+        curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+        curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, [](char *ptr, size_t size, size_t nmemb, void *userdata) -> size_t {
+            std::string *response = reinterpret_cast<std::string *>(userdata);
+            response->append(ptr, size * nmemb);
+            return size * nmemb;
+        });
+        curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+
+        res = curl_easy_perform(curl);
+        if (res == CURLE_OK) {
+            std::cout << "Response: " << response << std::endl;
+        } else {
+            std::cerr << "Error: " << curl_easy_strerror(res) << std::endl;
+        }
+        curl_easy_cleanup(curl);
+    }
+
+    return 0;
+}
+```
+
+解释：
+
+1. 引入需要的头文件：`<iostream>`用于输出结果，`<curl/curl.h>`用于使用libcurl库。
+
+2. 定义需要请求的API接口的URL和存储响应数据的字符串变量。
+
+3. 初始化一个CURL对象。
+
+4. 设置CURL对象的参数：请求的URL（`CURLOPT_URL`）、是否跟随重定向（`CURLOPT_FOLLOWLOCATION`）、响应数据的写入函数（`CURLOPT_WRITEFUNCTION`）和响应数据的写入位置（`CURLOPT_WRITEDATA`）。
+
+5. 发送HTTP请求并获取响应数据，判断返回状态码是否OK。
+
+6. 清理CURL对象。
+
+运行该程序会发送GET请求到指定的API接口URL，并在程序终止前将响应数据输出到终端。注意，在使用该示例代码之前需要安装libcurl库。
+
+
+</code></pre>
+                                    </div>
+                                    <div class="tab-pane fade fade" id="c3">
+                                        <pre class="pre-scrollable"><code class="language-cpp line-numbers" style="white-space: pre-wrap">
+以下是一个使用C#请求API接口的示例代码：
+
+```csharp
+using System;
+using System.Net.Http;
+using System.Threading.Tasks;
+
+class Program {
+    static async Task Main(string[] args) {
+        HttpClient client = new HttpClient();
+        string url = "https://api.yaohud.cn/api/music/kg_refresh?key=你的接口密钥，登录控制台后在密钥管理页面申请";
+        HttpResponseMessage response = await client.GetAsync(url);
+        if (response.IsSuccessStatusCode) {
+            string responseBody = await response.Content.ReadAsStringAsync();
+            Console.WriteLine("Response: " + responseBody);
+        } else {
+            Console.WriteLine("Error: " + response.StatusCode);
+        }
+    }
+}
+```
+
+解释：
+
+1. 引用需要的命名空间：`System.Net.Http`用于使用HttpClient类，`System.Threading.Tasks`用于异步执行请求操作。
+
+2. 创建一个HttpClient对象。
+
+3. 定义需要请求的API接口的URL。
+
+4. 发送GET请求到指定的API接口URL，并获取响应结果。
+
+5. 判断响应状态是否成功，如果成功则读取响应数据（使用ReadAsStringAsync方法），否则输出错误信息（使用StatusCode属性）。
+
+运行该程序会发送GET请求到指定的API接口URL，并在程序终止前将响应数据输出到终端。注意，在使用该示例代码之前需要安装.NET Framework或.NET Core SDK。
+
+
+</code></pre>
+                                    </div>
+                                    <div class="tab-pane fade fade" id="vb">
+                                        <pre class="pre-scrollable"><code class="language-vbnet line-numbers" style="white-space: pre-wrap">
+以下是VB请求API接口的示例代码：
+
+```
+' 1. 引入Microsoft XML v6.0库
+' 2. 创建一个XMLHTTP对象
+Dim xhr As XMLHTTP
+Set xhr = New XMLHTTP
+
+' 3. 设置请求的URL、方法，以及是否异步等
+xhr.Open "GET", "https://api.yaohud.cn/api/music/kg_refresh?key=你的接口密钥，登录控制台后在密钥管理页面申请", False
+
+' 4. 发送请求
+xhr.send
+
+' 5. 获取响应结果
+Dim responseText As String
+responseText = xhr.responseText
+
+' 6. 输出响应结果
+Debug.Print responseText
+
+' 7. 释放资源
+Set xhr = Nothing
+```
+
+在这个示例中，我们创建了一个XMLHTTP对象，用于请求API接口。我们先调用`open`方法来设置请求的URL、方法，以及是否异步。然后，我们发送请求，并使用`responseText`属性来获取响应结果。最后，我们将响应结果打印到控制台，完成操作后释放资源，以防止内存泄漏。请注意，以上示例代码为同步请求，如果想使用异步请求，需要设置第三个参数为`True`，并在请求结束时处理`OnReadyStateChange`事件。
+</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                                                            <div class="tab-pane fade fade" id="debug">
+                                    <div class="form-inline mb-3" style="width:100%;" id="apibody">
+                                        <span id="api-type">
+                                            <button class="btn btn-primary dropdown-toggle btn-sm" type="button" id="api-type-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="width:72px;">
+                                                <font style="vertical-align: initial;">
+                                                    <font style="vertical-align: initial;" id="type-text">GET </font>
+                                                </font>
+                                            </button>
+                                            <div id="method" class="dropdown-menu animated--fade-in" aria-labelledby="dropdownMenuButton">
+                                                                                                    <a class="dropdown-item" id="GET" href="javascript:void(0);">GET</a>
+                                                                                            </div>
+                                        </span>
+                                        <span class="mx-3" id="api-url">
+                                            <input id="api-url-text" class="form-control form-control-sm my-2" type="text" style="width:500px;height:33px;" value="https://api.yaohud.cn/api/music/kg_refresh" disabled>
+                                        </span>
+                                        <span class="api-actions">
+                                            <button class="btn btn-sm btn-success mb-3 mb-lg-0" type="button" id="api-get"><i class="fas fa-location-arrow"></i> 发起请求</button>
+                                            <div class="form-check form-check-inline ms-3 " style="display: none;" id="json_send_div">
+                                                <input type="checkbox" class="form-check-input" id="json_send">
+                                                <label class="form-check-label ms-2" for="json_send">JSON提交</label>
+                                            </div>
+                                        </span>
+                                    </div>
+                                    <div id="status"></div>
+                                    <div id="json_body" class="mb-4" style="display:none">
+                                        <label class="title" for="json_send">JSON请求体</label>
+                                        <textarea class="form-control form-control-sm" id="json_body_text" placeholder="请输入JSON数据" rows="10"></textarea>
+                                    </div>
+                                    <div id="reqkey">
+                                        <label for="name" class="font-weight-bold text-primary">填写参数：</label><button type="button" class="btn btn-primary btn-sm mx-2 mb-2" id="add_key">增加参数</button>
+                                        <table class="table table-condensed table-bordered table-hover table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>参数名</th>
+                                                    <th>填写参数值</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="api-reqkey">
+                                                <tr>
+                                                    <td><input class="form-control form-control-sm" placeholder="参数名" value="key" type="text" id="key_name"></td>
+                                                    <td><input class="form-control form-control-sm" placeholder="请求密钥key" value="你的接口密钥，登录控制台后在密钥管理页面申请" type="text" id="key_value"></td>
+                                                </tr>
+                                                <tr>
+                                                        <td><input class="form-control form-control-sm" placeholder="参数名" value="token" type="text" id="key_name"></td>
+                                                        <td><input class="form-control form-control-sm" placeholder="酷狗登录Token" value="" type="text" id="key_value"></td>
+                                                    </tr><tr>
+                                                        <td><input class="form-control form-control-sm" placeholder="参数名" value="userid" type="text" id="key_name"></td>
+                                                        <td><input class="form-control form-control-sm" placeholder="用户ID" value="" type="text" id="key_value"></td>
+                                                    </tr>                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div id="resbody" style="display:none">
+                                        <ul class="nav nav-tabs">
+                                            <li class="nav-item">
+                                                <a class="nav-link active" data-toggle="tab" href="#res">请求结果</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" data-toggle="tab" href="#req-h">请求头</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" data-toggle="tab" href="#res-h">响应头</a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" data-toggle="tab" href="#req-url">完整URL</a>
+                                            </li>
+                                        </ul>
+                                        <div class="tab-content">
+                                            <div class="tab-pane show fade active" id="res">
+                                                <pre class="p-3 well bg-gray-100 pre-scrollable" id="resjson">
+                                                </pre>
+                                            </div>
+                                            <div class="tab-pane fade fade" id="req-h">
+                                                <div class="p-3 well bg-gray-100 pre-scrollable" id="req-header">
+                                                </div>
+                                            </div>
+                                            <div class="tab-pane fade fade" id="res-h">
+                                                <div class="p-3 well bg-gray-100 pre-scrollable" id="res-header">
+                                                </div>
+                                            </div>
+                                            <div class="tab-pane fade fade" id="req-url">
+                                                <div class="p-3 well bg-gray-100 pre-scrollable" id="req-url-str">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                                                                        <div class="tab-pane fade fade" id="comments">
+                                    <div class="card mb-3" id="comments">
+                                        <div class="card-header font-weight-bold py-2 d-flex justify-content-between flex-row align-items-center">
+                                            <div class="float-left d-flex align-items-center">
+                                                评论<span class="badge bg-danger-subtle small rounded-2 p-1 text-danger ms-2">0</span>
+                                            </div>
+                                                                                    </div>
+                                        <div class="card-body pt-3">
+                                                                                            <div class="align-items-center justify-content-between text-center mt-3 mb-5">
+                                                    <img class="me-2 img-profile rounded-circle user-img" src="/user/img/undraw_profile.svg">未登录<p class="mt-3">
+                                                        请 <a href="/user/login?url=/doc/94#comments">登录</a> 后发表评论
+                                                    </p>
+                                                </div>
+                                                                                        <div class="commentlist my-3">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                                    </div>
+                    </div>
+                </div>
+            </div>
+            <h3 class="sub-title" data-aos="fade-up">仅需三步即可快速接入</h3>
+            <div class="row gx-xxl-5" data-aos="fade-up">
+                <div class="col-lg-4 col-sm-6">
+                    <div class="block-style-sixteen d-flex mt-30 md-mt-20 hover-anim">
+                        <div class="numb tran3s">
+                            1
+                        </div>
+                        <div class="text">
+                            <h6>在线调试</h6>
+                            <p>
+                                填写业务相关参数免费在线调试
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-sm-6">
+                    <div class="block-style-sixteen d-flex mt-30 md-mt-20 hover-anim">
+                        <div class="numb tran3s">
+                            2
+                        </div>
+                        <div class="text">
+                            <h6>生成代码</h6>
+                            <p>
+                                生成符合你的开发语言代码，复制即可
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-sm-6">
+                    <div class="block-style-sixteen d-flex mt-30 md-mt-20 hover-anim">
+                        <div class="numb tran3s">
+                            3
+                        </div>
+                        <div class="text">
+                            <h6>业务上线</h6>
+                            <p>
+                                调整你后端部分逻辑代码即可上线使用
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+        $("#shop").click(function() {
+                    window.location.href = '/user/login?url=/doc/94';
+            });
+    $("#pay_get").click(function() {
+        window.open('/user/pay?type=' + $(this).attr('paytype') + '&payint=' + $(this).attr('payint') + "&api_id=94");
+    });
+    $('#amount').bind('input propertychange', function() {
+        if ($(this).val() < 2) {
+            $("#payinfo").html('充值金额必须大于2元');
+            $("#payinfo").css({
+                "display": "block"
+            });
+
+        } else {
+            $("#point_price_text").val($(this).val() / 0.001);
+            $("#amount-text").html('<i class="fas fa-yen-sign"></i> ' + $(this).val());
+            $("#payinfo").css({
+                "display": "none"
+            });
+                            set_point_cps();
+                        $("#pay_get").attr('payint', $(this).val());
+        }
+    });
+    $('#point_price_text').bind('input propertychange', function() {
+        if ($(this).val() * 0.001 < 2) {
+            $("#payinfo").html('充值金额必须大于2元');
+            $("#payinfo").css({
+                "display": "block"
+            });
+
+        } else {
+            $("#amount").val(parseFloat(($(this).val() * 0.001).toFixed(2)).toString());
+            $("#amount-text").html('<i class="fas fa-yen-sign"></i> ' + $("#amount").val());
+            $("#payinfo").css({
+                "display": "none"
+            });
+                            set_point_cps();
+                        $("#pay_get").attr('payint', $('#amount').val());
+        }
+
+    });
+    $(function() {
+        if ($(window).width() < 768) {
+            var div1 = $('#panel_list');
+            var div2 = $('#doc_body');
+            div1.before(div2);
+            var doc_body = $('#doc_body > div > div:eq(1)');
+            doc_body.removeClass('mb-100');
+            doc_body.addClass('mb-25');
+        }
+                    set_point_cps();
+            });
+
+    function set_point_cps() {
+        var json = [[50000,999999999,0.55]];
+        var point = $("#point_price_text").val();
+        var cps_arr = [];
+        $.each(json, function(index, val) {
+            //console.log(val);
+            if (point >= val[0] && point <= val[1]) {
+                cps_arr = val;
+                return true;
+            }
+        });
+        console.log(cps_arr);
+        if (cps_arr.length > 0) {
+            $("#payinfo").html('充值已满 ' + (cps_arr[0] * 0.001) + '元，赠送 ' + parseInt(point * cps_arr[2]) + ' 点');
+            $("#payinfo").css({
+                "display": "block"
+            });
+        }
+    }
+</script>
+<style>
+    .ms-25 {
+        margin-left: 2.5rem !important;
+    }
+
+    .pl-25 {
+        padding-left: 2.5rem !important;
+    }
+
+    .comt-ctrl {
+        background-color: #fbfbfb;
+        height: auto;
+        margin-left: -4px;
+        border-top: solid 1px #e8e8e8;
+    }
+
+    .comt-box {
+        border: 1px solid #e8e8e8;
+        border-radius: 2px;
+        padding: 4px 0 0 4px;
+        background-color: #fff;
+        position: relative;
+    }
+
+    #content {
+        width: 100%;
+        resize: none;
+        overflow-x: hidden;
+        overflow-y: auto;
+        border: none;
+        line-height: 22px;
+        outline: 0;
+        color: #666;
+        height: 68px;
+    }
+
+    #comments img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .comment-reply img {
+        width: 24px !important;
+        height: 24px !important;
+    }
+
+    #resjson-demo::-webkit-scrollbar,
+    .doc-overflow::-webkit-scrollbar,
+    .pre-scrollable::-webkit-scrollbar {
+        width: 3px;
+        height: 3px;
+    }
+
+    @media screen and (max-width: 1000px) {
+
+        #api-type-btn,
+        #api-type,
+        #api-url,
+        #api-url-text,
+        .api-actions,
+        #api-get,
+        #api-list {
+            width: 100% !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+    }
+
+    .form-inline {
+        display: flex;
+        flex-flow: row wrap;
+        align-items: center;
+    }
+
+    .pre-scrollable {
+        max-height: 500px;
+        overflow-y: scroll;
+    }
+
+    .well {
+        font-size: 14px;
+        line-height: 1.2;
+        background-color: #f8f9fc;
+        border: 1px solid #eee;
+        border-radius: 5px;
+        -webkit-box-shadow-sm: inset 0 1px 1px rgba(0, 0, 0, .05);
+        box-shadow-sm: inset 0 1px 1px rgba(0, 0, 0, .05);
+    }
+
+    #resjson:hover {
+        background-color: rgba(255, 255, 255, 0.5);
+        border: 1px solid #ddd;
+        -webkit-box-shadow-sm: inset 0 1px 1px rgba(0, 0, 0, .1);
+        box-shadow-sm: inset 0 1px 1px rgba(0, 0, 0, .1);
+    }
+
+    img {
+        display: inline-block;
+    }
+
+    </style>
+<link rel="stylesheet" href="/user/js/prism.css">
+<link rel="stylesheet" href="/user/js/common.css">
+<script src="/user/js/jquery.jsonview.min.js"></script>
+<script src="/user/js/prism.js"></script>
+<script src="/user/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/user/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="//static.geetest.com/v4/gt4.js"></script>
+<script src="/user/js/cookie.min.js"></script>
+<script src="/user/js/api.admin.js"></script>
+<script>
+        $('[link="collapse"]').click(function() {
+        var ifupt = $(this).attr('aria-expanded');
+        $(this).find('i').attr('class', '');
+        if (ifupt == 'false') {
+            $(this).find('i').addClass('fas fa-angle-down');
+        } else if (ifupt == 'true') {
+            $(this).find('i').addClass('fas fa-angle-right');
+        }
+
+    });
+    $(function() {
+        bodyheight_doc();
+    });
+    $(window).resize(function() {
+        bodyheight_doc();
+    });
+    $("#add_key").click(function() {
+        $("#api-reqkey").append('<tr><td><input class="form-control form-control-sm" placeholder="参数名" value="" type="text" id="key_name"></td><td><input class="form-control form-control-sm" placeholder="参数值" value="" type="text" id="key_value"></td></tr>');
+    });
+    $("#GET").click(function() {
+        $.get("/user/echocode?type=method&url=" + $("#api-url-text").val(), function(data) {
+            if (data != "GET" && data != "REQUEST") {
+                swal({
+                    text: "当前接口不支持\"GET\"方法！",
+                    title: "请求失败！",
+                    type: "error",
+                    confirmButtonText: "我知道了"
+                });
+            } else {
+                $("#type-text").html("GET ");
+                $("#json_send_div").removeClass('d-inline-flex');
+                $('#json_send').prop('checked', false);
+                $("#json_body").hide();
+                $("#reqkey").show();
+            }
+        });
+    });
+    $("#POST").click(function() {
+        $.get("/user/echocode?type=method&url=" + $("#api-url-text").val(), function(data) {
+            if (data != "POST" && data != "REQUEST") {
+                swal({
+                    text: "当前接口不支持\"POST\"方法！",
+                    title: "请求失败！",
+                    type: "error",
+                    confirmButtonText: "我知道了"
+                });
+            } else {
+                $("#type-text").html("POST ");
+                $("#json_send_div").addClass('d-inline-flex');
+            }
+        });
+
+    });
+    $('#json_send').on('change', function() {
+        const isChecked = $(this).is(':checked');
+        if (isChecked) {
+            // 选中时的操作
+            $("#json_body").show();
+            $("#reqkey").hide();
+            const json_body_text = $("#json_body_text").val();
+            if (!json_body_text.length) {
+                $("#json_body_text").val(serializeKeyValuePairs());
+            }
+            //格式化
+            $("#json_body_text").val(JSON.stringify(JSON.parse($("#json_body_text").val()), null, 2));
+        } else {
+            // 取消时的操作
+            $("#json_body").hide();
+            $("#reqkey").show();
+
+        }
+    });
+
+    function serializeKeyValuePairs() {
+        var values = [];
+        var names = [];
+        var result = {};
+
+        // 收集所有的 key_value 值
+        $("[id='key_value']").each(function() {
+            values.push($(this).val());
+        });
+
+        // 收集所有的 key_name 值
+        $("[id='key_name']").each(function() {
+            names.push($(this).val());
+        });
+
+        // 构建 JSON 对象
+        for (var i = 0; i < Math.min(names.length, values.length); i++) {
+            var key = names[i];
+            var value = encodeURIComponent(values[i] || '');
+
+            if (key) {
+                result[key] = value;
+            }
+        }
+
+        return JSON.stringify(result);
+    }
+    $("#api-get").click(function() {
+        $("#api-get").attr('disabled', true);
+        $("#api-get").html('请求中..');
+        //$("#req-header").html('Content-Type: application/x-www-form-urlencoded<br>User-Agent: ' + navigator.userAgent);
+        $("#status").show();
+        $("#resbody").show();
+
+        if ($("#type-text").html() == "GET ") {
+            var reqtype = "GET";
+        }
+        if ($("#type-text").html() == "POST ") {
+            var reqtype = "POST";
+        }
+
+        Pace.track(function() {
+            //加载进度
+            var req = '';
+            var reqjson = '';
+            var value = [];
+            var ajaxdata;
+            var ajaxtype;
+            $("[id='key_value']").each(function() {
+                value.push($(this).val());
+            });
+            var i = 0;
+            $("[id='key_name']").each(function() {
+                console.log($(this).index(this));
+                reqjson += '"' + $(this).val() + '":"' + encodeURIComponent(value[i]) + '",';
+                req += $(this).val() + "=" + value[i] + "&";
+                i++;
+            });
+            req = req.substr(0, req.length - 1);
+            if ($('#json_send').prop('checked')) {
+                ajaxdata = $("#json_body_text").val();
+                ajaxtype = 'application/json';
+            } else {
+                ajaxdata = req;
+                ajaxtype = 'application/x-www-form-urlencoded';
+            }
+            $("#req-header").html('Content-Type: ' + ajaxtype + '<br>User-Agent: ' + navigator.userAgent);
+            var allurl = $("#api-url-text").val() + "?" + req;
+            // 记录请求开始时间
+            var startTime = new Date().getTime();
+                        $.ajax({
+                url: $("#api-url-text").val(),
+                data: ajaxdata,
+                type: reqtype,
+                contentType: ajaxtype,
+                timeout: 100000,
+                                success: function(data, status, xhr) {
+                    //console.log(xhr.getAllResponseHeaders());
+                    //console.log(xhr.getResponseHeader("Content-Type"));
+                    //console.log(xhr.status);
+                    //console.log(xhr.statusText);
+                    //console.log(xhr);
+                    //console.log(status);
+                    // 记录请求结束时间
+                    var endTime = new Date().getTime();
+                    // 计算耗时（毫秒）
+                    var duration = endTime - startTime;
+                    $("#status").attr('class', '');
+                    $("#status").attr('class', 'alert alert-success mt-2 p-2 mb-4');
+                    $("#status").html('请求成功：' + xhr.status + " " + status + '  耗时：' + duration + ' 毫秒');
+                    var ContentType = xhr.getResponseHeader("Content-Type");
+                    if (ContentType.indexOf("json") == -1) {
+                        if (ContentType.indexOf("text") != -1) {
+                            $("#resjson").text(data);
+                        } else if (ContentType.indexOf("image") != -1) {
+                            $("#resjson").html('<img src="' + allurl + '">');
+                        } else if (ContentType.indexOf("video") != -1) {
+                            $("#resjson").html('<video autoplay="autoplay" controls="controls" width="100%" src="' + allurl + '"></video>');
+                        } else if (ContentType.indexOf("audio") != -1) {
+                            $("#resjson").html('<audio autoplay="autoplay" controls="controls" src="' + allurl + '"></audio>');
+                        } else {
+                            $("#resjson").text('无法显示的数据类型：' + ContentType);
+                        }
+
+                    } else {
+                        $("#resjson").JSONView(data);
+                    }
+
+                    $("#res-header").html(xhr.getAllResponseHeaders().replace(/\n/g, "<br>"));
+                    $("#api-get").attr('disabled', false);
+                    $("#api-get").html('<i class="fas fa-location-arrow"></i> 发起请求');
+                },
+                error: function(event, xhr, options) {
+                    // 记录请求结束时间
+                    var endTime = new Date().getTime();
+                    // 计算耗时（毫秒）
+                    var duration = endTime - startTime;
+                    console.log(event.getAllResponseHeaders());
+                    console.log(event.getResponseHeader("Content-Type"));
+                    console.log(event.status);
+                    console.log(event);
+                    console.log(event.statusText);
+                    $("#status").attr('class', '');
+                    $("#status").attr('class', 'alert alert-danger mt-2 p-2 mb-4');
+                    $("#status").html(event.status + " " + event.statusText + '  耗时：' + duration + ' 毫秒');
+                    if (event.status == 0) {
+                        swal({
+                            text: "当前接口可能不支持调试，你可以直接在浏览器地址访问试试！",
+                            title: "请求失败！",
+                            type: "error",
+                            confirmButtonText: "我知道了"
+                        });
+                        $("#resbody").hide();
+                    }
+                    var ContentType = event.getResponseHeader("Content-Type");
+                    if (ContentType != null && ContentType.indexOf("json") != -1) {
+                        $("#resjson").JSONView(event.responseJSON);
+                    }
+
+                    $("#res-header").html(event.getAllResponseHeaders().replace(/\n/g, "<br>"));
+                    $("#api-get").attr('disabled', false);
+                    $("#api-get").html('<i class="fas fa-location-arrow"></i> 发起请求');
+                }
+            });
+
+            $("#req-url-str").html('<a target="_blank" href="' + allurl + '">' + allurl + '</a>');
+        });
+    });
+
+    function eommcheck(comment_id, comment_type) {
+        if (comment_type == 'reply') {
+            var strVar = "";
+            strVar += "<div class=\"comt-box mb-3 ms-25\" style=\"display: none;\" id=\"body_comment_form_reply_" + comment_id + "\">";
+            strVar += "    <form id=\"comment_form_reply_" + comment_id + "\">";
+            strVar += "        <textarea placeholder=\"回复内容...\" class=\"input-block-level comt-area\" name=\"content\" id=\"content\" cols=\"100%\"><\/textarea>";
+            strVar += "    <div class=\"comt-ctrl\">";
+            strVar += "        <div class=\"d-flex justify-content-between flex-row\">";
+            strVar += "            <div class=\"form-check float-left d-flex align-items-center ms-2\">";
+                            strVar += "                <input type=\"checkbox\" class=\"form-check-input mt-0\" id=\"comment_form_reply_" + comment_id + "_email\">";
+                strVar += "                <label class=\"form-check-label small ms-2\" for=\"reply-email\">有人回复时邮件通知我<\/label>";
+                        strVar += "            <\/div>";
+            strVar += "            <input type=\"text\" class=\"d-none\" name=\"parent\" value=\"" + comment_id + "\">";
+            strVar += "            <button class=\"btn btn-primary float-right d-flex align-items-center px-3 py-1 border-0 rounded-0\" type=\"button\" id=\"comment_post\" post_type=\"comment_form_reply_" + comment_id + "\">提交回复<\/button>";
+            strVar += "        <\/div>";
+            strVar += "    <\/div>";
+            strVar += "    <\/form>";
+            strVar += "<\/div>";
+            if ($("#body_comment_form_reply_" + comment_id).length == 0) {
+                $("#comment_" + comment_id).append(strVar);
+            }
+
+            $("#body_comment_form_reply_" + comment_id).slideToggle(100);
+        }
+        if (comment_type == 'likes') {
+            var cookiename = 'comment_id_' + comment_id;
+            if (cookie.get(cookiename) != 1) {
+                $.post("/user/comment", {
+                    type: 'likes',
+                    id: comment_id
+                }, function(data) {
+                    if (data.code !== 200) {
+                        swal("出错啦", data.msg, "error");
+                    } else {
+                        cookie.set("comment_id_" + comment_id, 1);
+                        swal("点赞成功！", data.msg, "success");
+                        get_comment_html();
+                    }
+                });
+            } else {
+                swal("你已赞！", '', "error");
+            }
+        }
+        if (comment_type == 'del') {
+            $.post("/user/comment", {
+                type: 'del',
+                id: comment_id
+            }, function(data) {
+                if (data.code !== 200) {
+                    swal("出错啦", data.msg, "error");
+                } else {
+                    swal("删除成功！", data.msg, "success");
+                    get_comment_html();
+                }
+            });
+        }
+        comment_post_chick();
+    }
+
+    function comment_post_chick() {
+        $("[id='comment_post'").unbind('click');
+        $("[id='comment_post'").click(function() {
+            var type = $(this).attr("post_type");
+            var api_id = 94;
+            if ($("#" + type + ">textarea").val().length < 10) {
+                swal({
+                    text: "请输入不少于10个字符的评论！",
+                    title: "出错啦",
+                    type: "error",
+                    confirmButtonText: "确定"
+
+                });
+                throw SyntaxError();
+            }
+                                                initGeetest4({
+                        captchaId: '299d0fffa6d5bb110f61051054d06d90',
+                        product: 'bind'
+                    }, function(captchaObj) {
+                        captchaObj.onReady(function() {
+                            captchaObj.showCaptcha();
+                        }).onSuccess(function() {
+                            var res = captchaObj.getValidate();
+                            //console.log(res);
+                            comment_post(res, type);
+                            captchaObj.reset()
+                        }).onError(function() {
+                            //err code
+                        })
+                    });
+                            
+            function comment_post(res = [], type) {
+                //console.log(res);
+                var codearr = {
+                                                                        lot_number: res.lot_number,
+                            captcha_output: res.captcha_output,
+                            pass_token: res.pass_token,
+                            gen_time: res.gen_time,
+                                                            };
+                $("#" + type + ">div>div>button").attr('disabled', true);
+                $("#" + type + ">div>div>button").html("正在提交");
+                var ifemail = $("#" + type + "_email").prop('checked') ? '1' : '0';
+                var from = $("#" + type).serialize() + "&api_id=" + api_id + "&ifemail=" + ifemail + "&type=comment_post&" + $.param(codearr);
+                $.post(
+                    "/user/comment", from,
+                    function(data) {
+                        if (data.code !== 200) {
+                            swal("评论失败！", data.msg, "error");
+                            $("#" + type + ">div>div>button").removeAttr("disabled");
+                            $("#" + type + ">div>div>button").html("提交评论");
+                        } else {
+                            swal("评论成功！", data.msg, "success");
+                            $("#" + type + ">div>div>button").removeAttr("disabled");
+                            $("#" + type + ">div>div>button").html("提交评论");
+                            get_comment_html();
+                        }
+                    }
+                );
+            }
+        });
+    }
+
+    function get_comment_html() {
+        $.get("/user/comment.list?id=94", function(data) {
+            $(".commentlist").html(data);
+        });
+    }
+    $(function() {
+        get_comment_html();
+        comment_post_chick();
+    });
+
+    function bodyheight_doc() {
+        if (window.innerWidth >= 1200) {
+            $(".doc-overflow").css("max-height", $(".wrapper").outerHeight() - 65 + "px");
+            $("[for='reply-email'").each(function() {
+                $(this).html('有人回复时邮件通知我');
+            });
+            $("[for='reply-img'").each(function() {
+                $(this).css({
+                    'display': 'block'
+                });
+            });
+            $("[for='reply-time'").each(function() {
+                $(this).css({
+                    'display': 'block'
+                });
+            });
+            $(".pl-25").each(function() {
+                $(this).css('cssText', 'padding-left:2.5rem!important');
+            });
+            $(".ms-25").each(function() {
+                $(this).css('cssText', 'margin-left:2.5rem!important');
+            });
+            $("#comments .admin-icon").css({
+                'display': 'block'
+            });
+            $("#comments>div").removeClass('px-0');
+        } else {
+            $(".doc-overflow").css("max-height", "auto");
+            $(".doc-overflow").css("height", "auto");
+            $("[for='reply-email'").each(function() {
+                $(this).html('邮件通知我');
+            });
+            $("[for='reply-img'").each(function() {
+                $(this).css({
+                    'display': 'none'
+                });
+            });
+            $("[for='reply-time'").each(function() {
+                $(this).css('cssText', 'display:none!important');
+            });
+            $(".pl-25").each(function() {
+                $(this).css('cssText', 'padding-left:0px!important');
+            });
+            $(".ms-25").each(function() {
+                $(this).css('cssText', 'margin-left:0px!important');
+            });
+            $("#comments .admin-icon").css({
+                'display': 'none'
+            });
+            $("#comments>div").addClass('px-0');
+        }
+    }
+    $("#btn-beta").click(function() {
+        $.post('api.post', 'type=post_num&id=94', function(res) {
+            if (res.code == 200) {
+                $("#btn-beta").attr('disabled', true);
+                $("#btn-beta").text('已申请试用');
+                //$(".api-pp").html('申请次数：' + res.data);
+                swal("提示", res.msg, "success");
+            } else {
+                swal("提示", res.msg, "error");
+            }
+        });
+    });
+    $("#doc tbody").each(function(index, item) {
+        var w = $("#doc").width();
+        if ($(this).width() > w) {
+            $(this).css('width', w);
+            $(this).css('display', 'block');
+            $(this).css('overflow-y', 'auto');
+        }
+
+        if (index == 3) {
+            return true;
+        }
+    });
+</script>
+<script src="/user/js/sweetalert2.3.3.8.pro.min.js"></script>
+<script src="/user/js/common.js"></script>    <div class="fancy-short-banner-three position-relative mt-0">
+        <div class="container">
+            <div class="bg-wrapper">
+                <div class="row align-items-center">
+                    <div class="col-lg-8 m-auto" data-aos="fade-up">
+                        <div class="title-style-one text-center white-vr mb-30" data-aos="fade-up">
+                            <h2 class="main-title hover-anim">数据驱动未来</h2>
+                        </div>
+                                                    <a href="/user/register" class="btn-six ripple-btn hover-anim">立即注册 <i class="fas fa-chevron-right"></i></a>
+                                            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        <div class="footer-style-four theme-basic-footer pt-2">
+    <div class="container">
+                    <div class="pls-footer-inner" data-aos="fade-up">
+                <div class="pls-footer-service-list row pt-20">
+                    <div class="col-lg-3 col-6 mb-4"><a href="/contact/" class="pls-footer-service-item"><span class="icon icon-1"></span><span class="term">享无忧退款服务</span></a></div>
+                    <div class="col-lg-3 col-6 mb-4"><a href="/contact/" class="pls-footer-service-item"><span class="icon icon-2"></span><span class="term">技术支持服务</span></a></div>
+                    <div class="col-lg-3 col-6 mb-4"><a href="/contact/" class="pls-footer-service-item"><span class="icon icon-3"></span><span class="term">1V1大客户服务</span></a></div>
+                    <div class="col-lg-3 col-6 mb-4"><a href="/contact/" class="pls-footer-service-item"><span class="icon icon-4"></span><span class="term">7x24小时服务</span></a></div>
+                </div>
+            </div>
+            <div class="inner-wrapper pt-40">
+                <div class="row" data-aos="fade-up">
+                    <div class="col-lg-3 footer-intro mb-4">
+                        <div class="logo">
+                            <a href="/"><img src="/assets/img/logo.png" alt="妖狐数据开放API接口" title="妖狐API - 提供全球领先的妖狐API服务调用"></a>
+                        </div>
+                        <p class="mt-4">
+                            专业API，畅享数字世界！                        </p>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="row mx-auto">
+                            <div class="col-6 col-lg-3 mb-4 mx-auto">
+                                <h5 class="footer-title">开发者</h5>
+                                <ul class="footer-nav-link style-none">
+                                    <li><a href="/doc/" target="_blank">接入文档</a></li>
+                                    <li><a href="/help/" target="_blank">常见问题</a></li>
+                                    <li><a href="/user/usercenter" target="_blank">个人中心</a></li>
+                                    <li><a href="/user/" target="_blank">数据报表</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-6 col-lg-3 mb-4 mx-auto">
+                                <h5 class="footer-title">关于我们</h5>
+                                <ul class="footer-nav-link style-none">
+                                    <li><a href="/about/">关于我们</a></li>
+                                    <li><a href="/blog/all">最新动态</a></li>
+                                    <li><a href="/contact/">反馈建议</a></li>
+                                    <li><a href="/contact/">联系我们</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-6 col-lg-3 mb-4 mx-auto">
+                                <h5 class="footer-title">法律法规</h5>
+                                <ul class="footer-nav-link style-none">
+                                    <li><a href="/agreement/legal" target="_blank">服务条款</a></li>
+                                    <li><a href="/agreement/privacy" target="_blank">隐私政策</a></li>
+                                    <li><a href="/agreement/disclaimers" target="_blank">免责声明</a></li>
+                                    <li><a href="/agreement/copyright" target="_blank">侵权投诉</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-6 col-lg-3 mb-4 mx-auto">
+                                <h5 class="footer-title">快速入口</h5>
+                                <ul class="footer-nav-link style-none">
+                                    <li><a href="/">网站首页</a></li>
+                                    <li><a href="/type/all">产品分类</a></li>
+                                    <li><a href="/user/" target="_blank">数据报表</a></li>
+                                    <li><a href="/user/key" target="_blank">密钥管理</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                                    </div>
+                <div class="links mt-30 small" data-aos="fade-up">
+                    <span>友情链接：</span>
+                    <a class="text-muted me-2" href="https://api.xingchenfu.xyz/" target="_blank" rel="nofollow">&#31283;&#23450;API</a><a class="text-muted me-2" href="https://api.linhun.vip" target="_blank" rel="nofollow">&#26519;&#39746;&#20113;API</a><a class="text-muted me-2" href="http://lovelingyu.aoacn.cn" target="_blank" rel="nofollow">&#38646;&#38632;API</a><a class="text-muted me-2" href="https://api.xiaoyu17love.top" target="_blank" rel="nofollow">&#23567;&#23431;API</a><a class="text-muted me-2" href="https://apis.uctb.cn/" target="_blank" rel="nofollow">&#20248;&#21019;API</a><a class="text-muted me-2" href="https://jkyapi.top/" style="color: #00FFFF;" target="_blank" rel="nofollow">&#26497;&#23458;&#20113;API</a><a class="text-muted me-2" href="http://www.dreamling.xyz/API" target="_blank" rel="nofollow">&#26790;&#26790;API</a><a class="text-muted me-2" href="https://wanghun.top" target="_blank" rel="nofollow">&#26087;_&#22934;&#29392;API</a>
+                </div>
+                        <div class="bottom-footer">
+                <div class="d-lg-flex justify-content-between align-items-center">
+                    <ul class="order-lg-1 pb-15 d-flex justify-content-center footer-nav style-none">
+                        <li><a href="https://beian.miit.gov.cn" target="_blank" rel="nofollow" class="align-items-center d-flex"><img src="/themes/default_Pro/assets/images/icp.png">浙ICP备2022036650号-2</a></li>                                                                        <li><a href="/sitemap.xml" target="_blank">sitemap</a></li>
+                                                <li><a href="/status" target="_blank" class="align-items-center d-flex"><span class="spinner-grow spinner-grow-sm text-success me-2" role="status" aria-hidden="true"></span> 系统状态</a></li>
+                    </ul>
+                    <p class="copyright text-center order-lg-0 pb-15">
+                        Copyright © 2026 <a href="/" target="_blank">妖狐数据开放API接口</a> All Rights Reserved.
+                    </p>
+                </div>
+            </div>
+            </div>
+    </div>
+    </div>
+    <div class="tb-contacts contacts-right_b">
+                                <div class="contact-item tb-rds scroll-top">
+            <p class="ct-info"><span class="tbfa bi bi-chevron-double-up"></span><span class="toggle-text">返回顶部</span></p>
+        </div>
+    </div>
+    <script src="/themes/default_Pro/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="/themes/default_Pro/assets/vendor/aos-next/dist/aos.js" defer></script>
+    <script src="/themes/default_Pro/assets/vendor/slick/slick.min.js" defer></script>
+    <script src="/themes/default_Pro/assets/vendor/jquery.counterup.min.js" defer></script>
+    <script src="/themes/default_Pro/assets/vendor/jquery.waypoints.min.js" defer></script>
+    <script src="/themes/default_Pro/assets/vendor/fancybox/dist/jquery.fancybox.min.js" defer></script>
+    <script src="/themes/default_Pro/assets/vendor/skills-master/jquery.skills.js" defer></script>
+    <script src="/themes/default_Pro/assets/js/theme.js" defer></script>
+    <!-- 这里是统计代码 -->
+    </body>
+
+    </html>

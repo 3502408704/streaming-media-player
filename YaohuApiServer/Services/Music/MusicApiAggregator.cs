@@ -25,6 +25,7 @@ public class MusicApiAggregator
         Register(new XimalayaMusicHandler(settings));
         Register(new TidalMusicHandler(settings));
         Register(new NeteaseMusicHandler(settings));
+            Register(new WyyMusicHandler(settings));
     }
 
     private void Register(IMusicApiHandler handler)
@@ -72,3 +73,4 @@ public class MusicApiAggregator
         return await handler.GetLyricAsync(id);
     }
 }
+

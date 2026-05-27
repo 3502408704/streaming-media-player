@@ -9,7 +9,7 @@ public sealed class KugouStrategy : IPlatformStrategy
 {
     public string PlatformCode => "kg";
     public string PlatformName => "酷狗音乐";
-    public bool SupportsLyrics => false;
+    public bool SupportsLyrics => true;
 
     public string? ExtractId(JsonElement item)
     {
@@ -21,3 +21,4 @@ public sealed class KugouStrategy : IPlatformStrategy
 
     public void ExtractExtra(JsonElement item, ref ExtraParams extra) { }
 }
+

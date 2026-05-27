@@ -28,6 +28,7 @@ public sealed class MusicSourceManager : IDisposable
         RegisterProxy(new AppleStrategy());
         RegisterProxy(new QQPlusStrategy());
         RegisterProxy(new TidalStrategy());
+        RegisterProxy(new WyyStrategy());
     }
 
     private void RegisterProxy(IPlatformStrategy strategy)
@@ -63,4 +64,5 @@ public sealed class MusicSourceManager : IDisposable
         _disposables.Clear();
     }
 }
+
 

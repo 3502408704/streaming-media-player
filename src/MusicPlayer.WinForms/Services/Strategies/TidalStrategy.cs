@@ -9,7 +9,7 @@ public sealed class TidalStrategy : IPlatformStrategy
 {
     public string PlatformCode => "tidal";
     public string PlatformName => "Tidal";
-    public bool SupportsLyrics => false;
+    public bool SupportsLyrics => true;
 
     public string? ExtractId(JsonElement item)
     {
@@ -34,3 +34,4 @@ public sealed class TidalStrategy : IPlatformStrategy
         return null;
     }
 }
+

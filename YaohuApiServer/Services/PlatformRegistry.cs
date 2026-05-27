@@ -39,6 +39,14 @@ public static class PlatformRegistry
         },
         new PlatformInfo
         {
+            Code = "wyy", Name = "网易云音乐",
+            SupportsLyric = true,
+            Qualities = new() { "128", "320", "999" },
+            DefaultQuality = "320",
+            SearchParams = new() { "keyword", "page", "limit" },
+        },
+        new PlatformInfo
+        {
             Code = "wyvip", Name = "网易云音乐VIP",
             Qualities = new() { "Standard", "higher", "exhigh", "lossless", "hires" },
             DefaultQuality = "exhigh",
@@ -76,3 +84,5 @@ public static class PlatformRegistry
     public static PlatformInfo? GetByCode(string code) => _platforms.FirstOrDefault(p => p.Code == code);
     public static bool IsSupported(string code) => _platforms.Any(p => p.Code == code);
 }
+
+

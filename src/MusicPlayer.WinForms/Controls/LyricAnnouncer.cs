@@ -36,26 +36,25 @@ internal sealed class LyricAnnouncer : Label
             _ctx = Native.prism_init(ref cfg);
             if (_ctx == IntPtr.Zero) return;
 
-            // 先试 create_best（正常时最优）
-            try { _backend = Native.prism_registry_create_best(_ctx); } catch { }
-
-            // 如果 create_best 抛异常了（delay-load 导致），逐个试已知后端
-            if (_backend == IntPtr.Zero)
+            // 按优先级检测屏幕阅读器后端
+            // 1. NVDA (NonVisual Desktop Access)
+            // 2. 争渡 (ZDSR)
+            // 3. 保益 (Baoyi)
+            // 4. OneCore (Windows 内置)
+            // 5. SAPI (Speech API)
+            string[] backends = { "NVDA", "ZDSR", "Baoyi", "OneCore", "SAPI" };
+            foreach (var name in backends)
             {
-                string[] names = { "NVDA", "OneCore", "SAPI", "UIA" };
-                foreach (var n in names)
+                try
                 {
-                    try
+                    var id = Native.prism_registry_id(_ctx, Encoding.UTF8.GetBytes(name + "\0"));
+                    if (id != 0)
                     {
-                        var id = Native.prism_registry_id(_ctx, Encoding.UTF8.GetBytes(n + "\0"));
-                        if (id != 0)
-                        {
-                            _backend = Native.prism_registry_create(_ctx, id);
-                            if (_backend != IntPtr.Zero) break;
-                        }
+                        _backend = Native.prism_registry_create(_ctx, id);
+                        if (_backend != IntPtr.Zero) break;
                     }
-                    catch { }
                 }
+                catch { }
             }
 
             _ready = _backend != IntPtr.Zero;
