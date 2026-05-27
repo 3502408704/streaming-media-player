@@ -27,6 +27,8 @@ public partial class MainForm : Form
     private LyricsForm? _lyricsForm;
     private LyricData? _currentLyric;
     private List<string> _recentPlays = new();
+    private readonly Controls.LyricAnnouncer _announcer;
+    private int _lyricOffsetMs;
 
     private Dictionary<string, PlatformCapability> _capabilities = new();
 
@@ -41,6 +43,10 @@ public partial class MainForm : Form
         _playlistManager = new PlaylistManager();
 
         InitializeComponent();
+
+        _announcer = new Controls.LyricAnnouncer();
+        this.Controls.Add(_announcer);
+        _lyricOffsetMs = 0;
 
         _player.StateChanged += OnPlayerStateChanged;
         _player.PlaybackEnded += OnPlaybackEnded;
@@ -198,6 +204,43 @@ public partial class MainForm : Form
         // 进度定时器
         timerProgress.Tick += (_, _) => UpdateMenuState();
         // 全局快捷键
+        this.KeyDown += (_, e) =>
+        {
+            if (e.Control)
+            {
+                switch (e.KeyCode)
+                {
+                    case Keys.Left:
+                        if (_player.IsReady) _player.SeekTo(System.Math.Max(0, (int)(_player.PositionMs / 1000) - 5));
+                        e.SuppressKeyPress = true;
+                        break;
+                    case Keys.Right:
+                        if (_player.IsReady) _player.SeekTo(System.Math.Min((int)(_player.LengthMs / 1000), (int)(_player.PositionMs / 1000) + 5));
+                        e.SuppressKeyPress = true;
+                        break;
+                    case Keys.Up:
+                        _player.Volume = System.Math.Min(100, _player.Volume + 5);
+                        SetStatus($"音量: {_player.Volume}%");
+                        e.SuppressKeyPress = true;
+                        break;
+                    case Keys.Down:
+                        _player.Volume = System.Math.Max(0, _player.Volume - 5);
+                        SetStatus($"音量: {_player.Volume}%");
+                        e.SuppressKeyPress = true;
+                        break;
+                }
+            }
+            else if (e.Alt && e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                _ = ShowLyrics();
+            }
+            else if (e.KeyCode == Keys.Space)
+            {
+                e.SuppressKeyPress = true;
+                _ = TogglePlayPause();
+            }
+        };
             }
 
     // ======== 菜单状态同步 ========
@@ -457,12 +500,40 @@ public partial class MainForm : Form
         if (_lyricsForm == null || _lyricsForm.IsDisposed)
         {
             _lyricsForm = new LyricsForm();
+            _lyricsForm.OnSpeakRequested += () => AnnounceLyric();
+            _lyricsForm.OnOffsetChanged += (offset) => SetLyricOffset(offset);
+            _lyricsForm.FormClosed += (_, _) => _lyricsForm = null;
             _lyricsForm.Show(this);
         }
         _lyricsForm.Activate();
 
         if (_currentLyric == null)
             await LoadLyricAsync(_currentSong);
+
+        if (_lyricsForm != null && !_lyricsForm.IsDisposed)
+            _lyricsForm.SetOffset(_lyricOffsetMs);
+    }
+
+    // ======== 歌词朗读 ========
+
+    private void AnnounceLyric()
+    {
+        if (_currentLyric == null || _currentLyric.Lyrics.Count == 0) return;
+        var pos = _player.PositionMs + _lyricOffsetMs;
+        Models.LyricLine? current = null;
+        foreach (var line in _currentLyric.Lyrics)
+        {
+            if (line.TimeMs <= pos) current = line;
+            else break;
+        }
+        if (current != null && !string.IsNullOrEmpty(current.Text))
+            _announcer.Announce(current.Text);
+    }
+
+    private void SetLyricOffset(int offsetMs)
+    {
+        _lyricOffsetMs = offsetMs;
+        SetStatus($"歌词偏移: {offsetMs}ms");
     }
 
     // ======== 下载 ========
