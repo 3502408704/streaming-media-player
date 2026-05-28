@@ -68,30 +68,23 @@ namespace MusicPlayer.WinForms.Services
         public void Initialize()
         {
             if (_initialized) return;
-
             if (!Bass.Init(-1, 44100, DeviceInitFlags.Default, IntPtr.Zero))
                 throw new InvalidOperationException($"BASS init failed: {Bass.LastError}");
-
             Bass.PluginLoad("bassflac.dll");
             Bass.PluginLoad("bassopus.dll");
             Bass.PluginLoad("basswv.dll");
             Bass.PluginLoad("bassmix.dll");
-
             _initialized = true;
         }
 
         public bool Play(string uri)
         {
             if (!_initialized) throw new InvalidOperationException("BassAudioEngine not initialized");
-
             Stop();
             State = Abstractions.PlaybackState.Buffering;
             Buffering?.Invoke(0);
 
-            _stream = Bass.CreateStream(uri, 0,
-                BassFlags.StreamDownloadBlocks | BassFlags.AutoFree,
-                null, IntPtr.Zero);
-
+            _stream = Bass.CreateStream(uri, 0, BassFlags.AutoFree, null, IntPtr.Zero);
             if (_stream == 0)
             {
                 var err = Bass.LastError;
@@ -116,34 +109,6 @@ namespace MusicPlayer.WinForms.Services
             return true;
         }
 
-        public bool PlayFile(string filePath)
-        {
-            if (!_initialized) throw new InvalidOperationException("BassAudioEngine not initialized");
-            Stop();
-            State = Abstractions.PlaybackState.Buffering;
-
-            _stream = Bass.CreateStream(filePath, 0, BassFlags.AutoFree, null);
-            if (_stream == 0)
-            {
-                State = Abstractions.PlaybackState.Stopped;
-                Error?.Invoke($"BASS file error: {Bass.LastError}");
-                return false;
-            }
-
-            Bass.ChannelSetAttribute(_stream, ChannelAttribute.Volume, _volumeLevel);
-            Bass.ChannelSetSync(_stream, SyncFlags.End, 0, EndSyncProcedure, IntPtr.Zero);
-
-            if (!Bass.ChannelPlay(_stream, true))
-            {
-                Bass.StreamFree(_stream); _stream = 0;
-                State = Abstractions.PlaybackState.Stopped;
-                return false;
-            }
-
-            State = Abstractions.PlaybackState.Playing;
-            return true;
-        }
-
         private void EndSyncProcedure(int handle, int channel, int data, IntPtr user)
         {
             State = Abstractions.PlaybackState.Stopped;
@@ -153,19 +118,13 @@ namespace MusicPlayer.WinForms.Services
         public void Pause()
         {
             if (_stream != 0 && Bass.ChannelIsActive(_stream) == BassPlayState.Playing)
-            {
-                Bass.ChannelPause(_stream);
-                State = Abstractions.PlaybackState.Paused;
-            }
+            { Bass.ChannelPause(_stream); State = Abstractions.PlaybackState.Paused; }
         }
 
         public void Resume()
         {
             if (_stream != 0 && Bass.ChannelIsActive(_stream) == BassPlayState.Paused)
-            {
-                Bass.ChannelPlay(_stream, false);
-                State = Abstractions.PlaybackState.Playing;
-            }
+            { Bass.ChannelPlay(_stream, false); State = Abstractions.PlaybackState.Playing; }
         }
 
         public void Stop()
@@ -177,9 +136,24 @@ namespace MusicPlayer.WinForms.Services
         public void SeekTo(int seconds)
         {
             if (_stream == 0) return;
-            long pos = Bass.ChannelSeconds2Bytes(_stream, seconds);
-            if (!Bass.ChannelSetPosition(_stream, pos, PositionFlags.Bytes))
-                Bass.ChannelSetPosition(_stream, pos);
+            System.Diagnostics.Debug.WriteLine($"BASS SeekTo({seconds})");
+            try
+            {
+                long len = Bass.ChannelGetLength(_stream, PositionFlags.Bytes);
+                long lenMs = LengthMs;
+                if (len > 0 && lenMs > 0)
+                {
+                    double ratio = (double)seconds * 1000 / lenMs;
+                    long target = (long)(len * Math.Max(0, Math.Min(1.0, ratio)));
+                    Bass.ChannelSetPosition(_stream, target, PositionFlags.Bytes);
+                }
+                else
+                {
+                    long target = Bass.ChannelSeconds2Bytes(_stream, seconds);
+                    Bass.ChannelSetPosition(_stream, target, PositionFlags.Bytes);
+                }
+            }
+            catch { }
         }
 
         public void Dispose()
