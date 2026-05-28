@@ -802,7 +802,10 @@ public partial class MainForm : Form
         if (form.ShowDialog(this) == DialogResult.OK)
         {
             _settings.Save();
-            SetStatus("设置已保存");
+            _settings.Save();
+            // 应用音频输出配置（ASIO 驱动等热切换）
+            var psPlayer = (PlayerService)_player;
+            psPlayer.ApplyAudioConfig(_settings);
         }
     }
 
