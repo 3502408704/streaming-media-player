@@ -37,7 +37,7 @@ namespace MusicPlayer.WinForms.Services
             get { if (_stream == 0) return 0; return (long)(Bass.ChannelBytes2Seconds(_stream, Bass.ChannelGetLength(_stream, PositionFlags.Bytes)) * 1000); }
         }
 
-        public int Volume { get => (int)(_volumeLevel * 100); set { _volumeLevel = Math.Max(0, Math.Min(1.0f, value / 100.0f)); if (_stream != 0 && !_asioMode) Bass.ChannelSetAttribute(_stream, ChannelAttribute.Volume, _volumeLevel); } }
+        public int Volume { get => (int)(_volumeLevel * 100); set { _volumeLevel = Math.Max(0, Math.Min(1.0f, value / 100.0f)); if (_stream != 0) Bass.ChannelSetAttribute(_stream, ChannelAttribute.Volume, _volumeLevel); } }
 
         public event Action<Abstractions.PlaybackState>? StateChanged;
         public event Action? EndReached;
