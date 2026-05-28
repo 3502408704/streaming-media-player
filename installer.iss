@@ -1,10 +1,10 @@
-﻿; 音乐播放器 — Inno Setup 安装脚本 v1.0.4
+﻿; 悦音播放器 — Inno Setup 安装脚本 v1.3.0
 ; ISCC: iscc installer.iss
 
-#define MyAppName "音乐播放器"
-#define MyAppVersion "1.0.7"
+#define MyAppName "悦音播放器"
+#define MyAppVersion "1.3.0"
 #define MyAppPublisher "流媒体播放"
-#define MyAppExeName "MusicPlayer.WinForms.exe"
+#define MyAppExeName "悦音播放器.exe"
 #define PubDir "src\MusicPlayer.WinForms\bin\PublishFrameworkDependent"
 
 [Setup]
@@ -16,7 +16,7 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 OutputDir=.\installer_output
-OutputBaseFilename=MusicPlayer_v{#MyAppVersion}_Setup
+OutputBaseFilename=悦音播放器_v{#MyAppVersion}_Setup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -44,15 +44,34 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 Filename: "{app}\{#MyAppExeName}"; Description: "启动 {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+function InitializeSetup: Boolean;
+begin
+  Result := True;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    Exec('netsh', 'http add urlacl url=http://localhost:8910/ user=Everyone', '',
+      SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  end;
+end;
+
 function InitializeUninstall(): Boolean;
 begin
   Result := True;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  ResultCode: Integer;
 begin
   if CurUninstallStep = usUninstall then
   begin
+    Exec('netsh', 'http delete urlacl url=http://localhost:8910/', '',
+      SW_HIDE, ewWaitUntilTerminated, ResultCode);
   end;
 end;
-

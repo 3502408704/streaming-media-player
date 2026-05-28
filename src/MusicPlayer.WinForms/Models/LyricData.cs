@@ -75,6 +75,3 @@ public class LyricData
         return false;
     }
 }
-
-
-

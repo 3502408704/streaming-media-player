@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using MusicPlayer.WinForms.Models;
@@ -11,7 +11,7 @@ namespace MusicPlayer.WinForms.Services;
 /// </summary>
 public static class LrcParser
 {
-    private static readonly Regex TimeRegex = new(@"^\[(\d{2}):(\d{2})\.?(\d{0,3})\]");
+    private static readonly Regex TimeRegex = new(@"^\[(\d{2}):(\d{2})[:\.]?(\d{0,3})\]");
     
     /// <summary>
     /// 解析 LRC 歌词文本，可选包含翻译歌词。
@@ -57,3 +57,6 @@ public static class LrcParser
         return result;
     }
 }
+
+
+

@@ -15,6 +15,7 @@ internal sealed class LyricAnnouncer : Label
 
     public LyricAnnouncer()
     {
+        try { _synth = new System.Speech.Synthesis.SpeechSynthesizer(); } catch { }
         Visible = true; TabStop = false; AutoSize = false;
         Size = new System.Drawing.Size(1, 1);
         Location = new System.Drawing.Point(-32000, -32000);
@@ -96,7 +97,7 @@ internal sealed class LyricAnnouncer : Label
         // prism 回退：直接用 SAPI TTS
         try
         {
-            _synth ??= new System.Speech.Synthesis.SpeechSynthesizer();
+            
             _synth.SpeakAsync(text);
         }
         catch { }
@@ -110,6 +111,7 @@ internal sealed class LyricAnnouncer : Label
             try { Native.prism_backend_stop(_backend); }
             catch { }
         }
+        _synth?.SpeakAsyncCancelAll();
     }
 
     protected override void Dispose(bool disposing)
@@ -190,5 +192,4 @@ internal sealed class LyricAnnouncer : Label
         PRISM_ERROR_BACKEND_ENTERED_UNDEFINED_STATE = 20,
     }
 }
-
 
