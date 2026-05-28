@@ -1,40 +1,37 @@
 ﻿using System;
+using System.Linq;
 using System.Windows.Forms;
+using MusicPlayer.WinForms.Models;
 
 namespace MusicPlayer.WinForms.Forms;
 
 public partial class LyricsForm : Form
 {
-    public event Action? OnSpeakRequested;
-    public event Action<int>? OnOffsetChanged;
-
     public LyricsForm()
     {
         InitializeComponent();
     }
 
-    public void SetLyrics(string songName, string lyricsText)
+    public void SetLyrics(string songName, LyricData lyricData)
     {
         this.Text = $"歌词 - {songName}";
-        txtLyrics.Text = lyricsText;
+        this.AccessibleName = $"歌词 - {songName}";
+
+        var hasTranslation = lyricData.HasTranslation && lyricData.Translation != null;
+
+        var transLookup = hasTranslation
+            ? lyricData.Translation!.ToDictionary(t => t.TimeMs, t => t.Text)
+            : null;
+
+        var lines = lyricData.Lyrics.Select(l =>
+        {
+            if (transLookup != null && transLookup.TryGetValue(l.TimeMs, out var trans) && !string.IsNullOrEmpty(trans))
+                return $"{l.Text} [{trans}]";
+            return l.Text;
+        });
+
+        txtLyrics.Text = string.Join("\r\n", lines);
         txtLyrics.SelectionStart = 0;
         txtLyrics.SelectionLength = 0;
-    }
-
-    public void SetOffset(int offsetMs)
-    {
-        trkOffset.Value = Math.Max(trkOffset.Minimum, Math.Min(trkOffset.Maximum, offsetMs));
-        lblOffset.Text = $"偏移: {offsetMs}ms";
-    }
-
-    private void BtnSpeak_Click(object? sender, EventArgs e)
-    {
-        OnSpeakRequested?.Invoke();
-    }
-
-    private void TrkOffset_Scroll(object? sender, EventArgs e)
-    {
-        lblOffset.Text = $"偏移: {trkOffset.Value}ms";
-        OnOffsetChanged?.Invoke(trkOffset.Value);
     }
 }

@@ -29,6 +29,8 @@ public partial class MainForm : Form
     private List<string> _recentPlays = new();
     private readonly Controls.LyricAnnouncer _announcer;
     private int _lyricOffsetMs;
+    private bool _isReadingLyrics;
+    private int _lastAnnouncedLyricIndex = -1;
 
     private Dictionary<string, PlatformCapability> _capabilities = new();
 
@@ -47,12 +49,13 @@ public partial class MainForm : Form
         _announcer = new Controls.LyricAnnouncer();
         this.Controls.Add(_announcer);
         _lyricOffsetMs = 0;
+        _isReadingLyrics = false;
 
         _player.StateChanged += OnPlayerStateChanged;
         _player.PlaybackEnded += OnPlaybackEnded;
         _player.PlaybackFailed += OnPlaybackFailed;
         _player.Initialize();
-        _player.Volume = 100; // 固定100%
+        _player.Volume = 100;
 
         LoadSources();
         WireEvents();
@@ -77,7 +80,6 @@ public partial class MainForm : Form
         var code = cboSource.SelectedItem?.ToString()?.Split(' ').LastOrDefault()?.Trim('(', ')');
         _currentSource = code != null ? _sourceManager.GetSource(code) : null;
 
-        // 重置地区控件
         lblRegion.Visible = false;
         cboRegion.Visible = false;
 
@@ -85,6 +87,8 @@ public partial class MainForm : Form
         {
             await LoadCapability(_currentSource.Code);
         }
+
+        UpdateLyricsMenuState();
     }
 
     private async Task LoadCapability(string code)
@@ -110,13 +114,11 @@ public partial class MainForm : Form
         }
         catch
         {
-            // 服务端未启动时静默fallback
         }
     }
 
     private void ApplyCapability(PlatformCapability cap)
     {
-        // 地区切换
         if (cap.SupportsRegion)
         {
             lblRegion.Visible = true;
@@ -127,15 +129,32 @@ public partial class MainForm : Form
             }
         }
 
-        // 歌词菜单
-        var hasLyric = cap.SupportsLyric;
-        menuPlayLyrics.Enabled = hasLyric && _currentSong != null;
-        if (ctxLyrics != null) ctxLyrics.Enabled = hasLyric && _currentSong != null;
+        UpdateLyricsMenuState();
+    }
+
+    private void UpdateLyricsMenuState()
+    {
+        // 根据策略判断是否支持歌词—策略的 SupportsLyrics 是权威来源
+        bool supportsLyrics = false;
+        if (_currentSource is ApiProxyService proxy)
+            supportsLyrics = proxy.Strategy.SupportsLyrics;
+        else if (_currentSource != null)
+            supportsLyrics = true;
+
+        menuPlayLyrics.Enabled = supportsLyrics && GetSelectedOrCurrentSong() != null;
+        if (ctxLyrics != null) ctxLyrics.Enabled = supportsLyrics && GetSelectedOrCurrentSong() != null;
+        // 朗读歌词是设置开关，始终可用
+        menuPlaySpeakLyric.Enabled = supportsLyrics;
+        if (ctxSpeakLyric != null) ctxSpeakLyric.Enabled = supportsLyrics;
+    }
+
+    private SongInfo? GetSelectedOrCurrentSong()
+    {
+        return GetSelectedSong() ?? _currentSong;
     }
 
     private void WireEvents()
     {
-        // 搜索
         txtSearch.KeyDown += (_, e) =>
         {
             if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; btnSearch.PerformClick(); }
@@ -150,12 +169,12 @@ public partial class MainForm : Form
             }
         };
 
-        // 列表交互
         lstSongs.DoubleClick += async (_, _) => await StartPlayback();
         lstSongs.Click += (_, e) =>
         {
             if (lstSongs.SelectedIndices.Count > 0 && _currentSong == null)
                 SetStatus("双击或按 Enter 播放");
+            UpdateLyricsMenuState();
         };
         lstSongs.KeyDown += (_, e) =>
         {
@@ -166,7 +185,6 @@ public partial class MainForm : Form
             }
         };
 
-        // 菜单事件
         menuFileOpenFile.Click += (_, _) => OpenLocalFile();
         menuFilePlaylist.Click += async (_, _) => await ShowPlaylistForm();
         menuFileExit.Click += (_, _) =>
@@ -181,7 +199,8 @@ public partial class MainForm : Form
         menuPlayNext.Click += async (_, _) => await PlayNext();
         menuPlayPrev.Click += async (_, _) => await PlayPrev();
         menuPlayLyrics.Click += async (_, _) => await ShowLyrics();
-        menuPlaySpeakLyric.Click += (_, _) => AnnounceLyric();
+        menuPlaySpeakLyric.Click += (_, _) => ToggleLyricReading();
+        menuPlayLyricOffset.Click += (_, _) => ShowLyricOffsetDialog();
         menuPlayDownload.Click += async (_, _) => await DownloadCurrentSong();
           menuPlayCopyUrl.Click += (_, _) => CopyCurrentUrl();
           ctxCopyUrl.Click += (_, _) => CopyCurrentUrl();
@@ -192,15 +211,12 @@ public partial class MainForm : Form
 
         menuHelpAbout.Click += (_, _) => ShowAboutForm();
 
-        // 右键菜单
         ctxPlay.Click += async (_, _) => await StartPlayback();
         ctxDownload.Click += async (_, _) => await DownloadCurrentSong();
         ctxLyrics.Click += async (_, _) => await ShowLyrics();
-        ctxSpeakLyric.Click += (_, _) => AnnounceLyric();
+        ctxSpeakLyric.Click += (_, _) => ToggleLyricReading();
 
-        // 进度定时器
-        timerProgress.Tick += (_, _) => UpdateMenuState();
-        // 全局快捷键
+        timerProgress.Tick += (_, _) => OnTimerTick();
         this.KeyDown += (_, e) =>
         {
             if (e.Control)
@@ -249,8 +265,8 @@ public partial class MainForm : Form
         menuPlayStop.Enabled = state != PlaybackState.Stopped;
         menuPlayNext.Enabled = _currentSong != null;
         menuPlayPrev.Enabled = _currentSong != null;
+        UpdateLyricsMenuState();
 
-        // 更新标题
         if (state == PlaybackState.Playing && _currentSong != null)
             this.Text = $"♪ {_currentSong.SongName} - {_currentSong.ArtistName}";
         else if (state == PlaybackState.Stopped)
@@ -307,6 +323,7 @@ public partial class MainForm : Form
               {
                   lstSongs.Items[0].Selected = true;
                   lstSongs.Focus();
+                  UpdateLyricsMenuState();
               }
         }
         catch (Exception ex)
@@ -332,8 +349,9 @@ public partial class MainForm : Form
 
         if (_currentSong != null && ReferenceEquals(song, _currentSong))
         {
-            // 双击同一首歌：停止并重新播放
             _player.Stop();
+            if (_isReadingLyrics)
+                ResetLyricReading();
             _currentSong = null;
             _currentLyric = null;
         }
@@ -363,6 +381,7 @@ public partial class MainForm : Form
                 if (_recentPlays.Count > 50) _recentPlays.RemoveRange(50, _recentPlays.Count - 50);
 
                 _currentLyric = null;
+                _lastAnnouncedLyricIndex = -1;
                 _ = LoadLyricAsync(song);
             }
         }
@@ -377,7 +396,10 @@ public partial class MainForm : Form
         _player.Stop();
         _currentSong = null;
         _currentLyric = null;
+        _lastAnnouncedLyricIndex = -1;
         timerProgress.Stop();
+        if (_isReadingLyrics)
+            ResetLyricReading();
         SetStatus("已停止");
         this.Text = "音乐播放器";
     }
@@ -442,6 +464,9 @@ public partial class MainForm : Form
     private void OnPlaybackEnded()
     {
         if (InvokeRequired) { BeginInvoke(OnPlaybackEnded); return; }
+        _lastAnnouncedLyricIndex = -1;
+        if (_isReadingLyrics)
+            ResetLyricReading();
         timerProgress.Stop();
         SoundEffects.PlayNext();
         _ = PlayNext();
@@ -467,17 +492,7 @@ public partial class MainForm : Form
                 _currentLyric = lyric;
                 if (_lyricsForm != null && !_lyricsForm.IsDisposed)
                 {
-                    var text = string.Join("\n", lyric.Lyrics.Select(l => l.Text));
-                    if (lyric.HasTranslation && lyric.Translation != null)
-                    {
-                        var transLines = lyric.Translation.ToDictionary(t => t.TimeMs, t => t.Text);
-                        text = string.Join("\n", lyric.Lyrics.Select(l =>
-                        {
-                            var trans = transLines.TryGetValue(l.TimeMs, out var t) ? $"  [{t}]" : "";
-                            return $"{l.Text}{trans}";
-                        }));
-                    }
-                    _lyricsForm.SetLyrics(song.SongName, text);
+                    _lyricsForm.SetLyrics(song.SongName, lyric);
                 }
             }
         }
@@ -486,39 +501,180 @@ public partial class MainForm : Form
 
     private async System.Threading.Tasks.Task ShowLyrics()
     {
-        if (_currentSong == null) { SetStatus("请先播放一首歌曲"); return; }
+        var song = GetSelectedOrCurrentSong();
+        if (song == null) { SetStatus("请先搜索并选择一首歌曲"); return; }
+
+        // Load lyrics on demand for the target song
+        if (_currentLyric == null || (_currentSong != null && !ReferenceEquals(song, _currentSong)))
+        {
+            _currentLyric = null;
+            await LoadLyricAsync(song);
+        }
+
+        if (_currentLyric == null)
+        {
+            SetStatus("该歌曲没有歌词");
+            return;
+        }
 
         if (_lyricsForm == null || _lyricsForm.IsDisposed)
         {
             _lyricsForm = new LyricsForm();
-            _lyricsForm.OnSpeakRequested += () => AnnounceLyric();
-            _lyricsForm.OnOffsetChanged += (offset) => SetLyricOffset(offset);
             _lyricsForm.FormClosed += (_, _) => _lyricsForm = null;
             _lyricsForm.Show(this);
         }
         _lyricsForm.Activate();
 
-        if (_currentLyric == null)
-            await LoadLyricAsync(_currentSong);
+        _lyricsForm.SetLyrics(song.SongName, _currentLyric);
 
-        if (_lyricsForm != null && !_lyricsForm.IsDisposed)
-            _lyricsForm.SetOffset(_lyricOffsetMs);
     }
 
-    // ======== 歌词朗读 ========
+    // ======== 歌词朗读（按时间轴自动推进） ========
 
-    private void AnnounceLyric()
+    private void ToggleLyricReading()
     {
-        if (_currentLyric == null || _currentLyric.Lyrics.Count == 0) return;
-        var pos = _player.PositionMs + _lyricOffsetMs;
-        Models.LyricLine? current = null;
-        foreach (var line in _currentLyric.Lyrics)
+        if (_isReadingLyrics)
         {
-            if (line.TimeMs <= pos) current = line;
-            else break;
+            StopLyricReading();
+            SetStatus("歌词朗读已关闭");
+            return;
         }
-        if (current != null && !string.IsNullOrEmpty(current.Text))
-            _announcer.Announce(current.Text);
+
+        // 开启朗读：立即设置标志，播放时定时器会自动按时间轴推进
+        _isReadingLyrics = true;
+        _lastAnnouncedLyricIndex = -1;
+        menuPlaySpeakLyric.Text = "朗读歌词: 开(&S)"; menuPlaySpeakLyric.Checked = true;
+        if (ctxSpeakLyric != null) { ctxSpeakLyric.Text = "朗读歌词: 开(&S)"; ctxSpeakLyric.Checked = true; }
+        SetStatus("歌词朗读已开启");
+
+        // 如果正在播放且有歌词，立即重置索引以便下一句开始朗读
+        if (_currentLyric != null && _currentSong != null && _player.State == PlaybackState.Playing)
+        {
+            _lastAnnouncedLyricIndex = -1;
+        }
+    }
+
+
+
+    private void ResetLyricReading()
+    {
+        // 仅重置朗读索引和静音，不改变开关状态
+        _lastAnnouncedLyricIndex = -1;
+        _announcer.Silence();
+    }
+
+    private void StopLyricReading()
+    {
+        _isReadingLyrics = false;
+        menuPlaySpeakLyric.Text = "朗读歌词: 关(&S)"; menuPlaySpeakLyric.Checked = false;
+        if (ctxSpeakLyric != null) { ctxSpeakLyric.Text = "朗读歌词: 关(&S)"; ctxSpeakLyric.Checked = false; }
+        _announcer.Silence();
+    }
+
+    private void OnTimerTick()
+    {
+        UpdateMenuState();
+
+        if (_isReadingLyrics && _currentLyric != null && _player.State == PlaybackState.Playing)
+        {
+            var pos = _player.PositionMs - _lyricOffsetMs;
+            var lyrics = _currentLyric.Lyrics;
+
+            // Find the latest lyric line whose timestamp is <= current position
+            int currentIndex = -1;
+            for (int i = lyrics.Count - 1; i >= 0; i--)
+            {
+                if (lyrics[i].TimeMs <= pos)
+                {
+                    currentIndex = i;
+                    break;
+                }
+            }
+
+            // Announce if we found a new lyric line
+            if (currentIndex >= 0 && currentIndex > _lastAnnouncedLyricIndex)
+            {
+                _lastAnnouncedLyricIndex = currentIndex;
+                var line = lyrics[currentIndex];
+                if (!string.IsNullOrEmpty(line.Text) && !Models.LyricData.IsProductionCredit(line.Text))
+                {
+                    _announcer.Announce(line.Text);
+                }
+            }
+        }
+    }
+
+    private void ShowLyricOffsetDialog()
+    {
+        using var form = new System.Windows.Forms.Form
+        {
+            Text = "歌词偏移设置",
+            Size = new System.Drawing.Size(350, 200),
+            FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            StartPosition = System.Windows.Forms.FormStartPosition.CenterParent,
+        };
+        form.AccessibleName = "歌词偏移设置";
+
+        var lbl = new System.Windows.Forms.Label
+        {
+            Text = "歌词偏移值（毫秒）：\r\n负数(-)为提前    正数(+)为延后",
+            Location = new System.Drawing.Point(15, 15),
+            Size = new System.Drawing.Size(300, 40),
+            TabStop = false,
+        };
+
+        var currentVal = _lyricOffsetMs;
+        var txt = new System.Windows.Forms.TextBox
+        {
+            Text = currentVal.ToString(),
+            Location = new System.Drawing.Point(15, 65),
+            Size = new System.Drawing.Size(200, 23),
+            AccessibleName = "偏移值",
+        };
+
+        System.Windows.Forms.Button btnOk = new()
+        {
+            Text = "确定(&O)",
+            Location = new System.Drawing.Point(15, 105),
+            Size = new System.Drawing.Size(80, 25),
+            AccessibleName = "确定",
+        };
+        btnOk.Click += (_, _) =>
+        {
+            if (int.TryParse(txt.Text, out var val))
+            {
+                val = System.Math.Max(-10000, System.Math.Min(10000, val));
+                _lyricOffsetMs = val;
+                SetStatus($"歌词偏移: {val}ms");
+                form.DialogResult = System.Windows.Forms.DialogResult.OK;
+                form.Close();
+            }
+            else
+            {
+                System.Windows.Forms.MessageBox.Show("请输入有效的整数（毫秒）", "输入错误",
+                    System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
+            }
+        };
+
+        System.Windows.Forms.Button btnCancel = new()
+        {
+            Text = "取消(&C)",
+            Location = new System.Drawing.Point(105, 105),
+            Size = new System.Drawing.Size(80, 25),
+            AccessibleName = "取消",
+        };
+        btnCancel.Click += (_, _) => form.Close();
+
+        form.AcceptButton = btnOk;
+        form.CancelButton = btnCancel;
+        form.Controls.Add(lbl);
+        form.Controls.Add(txt);
+        form.Controls.Add(btnOk);
+        form.Controls.Add(btnCancel);
+
+        form.ShowDialog(this);
     }
 
     private void SetLyricOffset(int offsetMs)
@@ -654,6 +810,22 @@ public partial class MainForm : Form
         form.ShowDialog(this);
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -17,6 +17,7 @@ public sealed class ApiProxyService : IMusicSource, IDisposable
     private const string BaseUrl = "http://localhost:8910/api/music";
     
 
+    public IPlatformStrategy Strategy => _strategy;
     public string? CurrentRegion { get; set; }
     public string Name => _strategy.PlatformName;
     public string Code => _strategy.PlatformCode;
@@ -159,5 +160,7 @@ public sealed class ApiProxyService : IMusicSource, IDisposable
 
     public void Dispose() => _http.Dispose();
 }
+
+
 
 

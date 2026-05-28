@@ -3,7 +3,6 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
-using System.Speech.Synthesis;
 
 namespace MusicPlayer.WinForms.Controls;
 
@@ -12,6 +11,7 @@ internal sealed class LyricAnnouncer : Label
     private IntPtr _ctx = IntPtr.Zero;
     private IntPtr _backend = IntPtr.Zero;
     private bool _ready;
+    private System.Speech.Synthesis.SpeechSynthesizer? _synth;
 
     public LyricAnnouncer()
     {
@@ -33,16 +33,12 @@ internal sealed class LyricAnnouncer : Label
             if (!File.Exists(dll)) return;
 
             var cfg = Native.prism_config_init();
+            cfg.version = 2; // PRISM_CONFIG_VERSION
             _ctx = Native.prism_init(ref cfg);
             if (_ctx == IntPtr.Zero) return;
 
             // 按优先级检测屏幕阅读器后端
-            // 1. NVDA (NonVisual Desktop Access)
-            // 2. 争渡 (ZDSR)
-            // 3. 保益 (Baoyi)
-            // 4. OneCore (Windows 内置)
-            // 5. SAPI (Speech API)
-            string[] backends = { "NVDA", "ZDSR", "Baoyi", "OneCore", "SAPI" };
+            string[] backends = { "NVDA", "ZDSR", "OneCore", "SAPI" };
             foreach (var name in backends)
             {
                 try
@@ -51,7 +47,21 @@ internal sealed class LyricAnnouncer : Label
                     if (id != 0)
                     {
                         _backend = Native.prism_registry_create(_ctx, id);
-                        if (_backend != IntPtr.Zero) break;
+                        if (_backend != IntPtr.Zero)
+                        {
+                            // 初始化后端
+                            var err = Native.prism_backend_initialize(_backend);
+                            if (err == PrismError.PRISM_OK)
+                            {
+                                _ready = true;
+                                break;
+                            }
+                            else
+                            {
+                                Native.prism_backend_free(_backend);
+                                _backend = IntPtr.Zero;
+                            }
+                        }
                     }
                 }
                 catch { }
@@ -68,33 +78,51 @@ internal sealed class LyricAnnouncer : Label
         if (InvokeRequired) { BeginInvoke(() => Announce(text)); return; }
         Text = text;
 
+        if (!_ready)
+            EnsurePrism();
+
+        // 尝试通过 prism 朗读（走屏幕阅读器）
         if (_ready)
         {
             try
             {
                 var utf8 = Encoding.UTF8.GetBytes(text + "\0");
-                Native.prism_backend_speak(_backend, utf8, true);
-                return;
+                var err = Native.prism_backend_speak(_backend, utf8, true);
+                if (err == PrismError.PRISM_OK) return;
             }
             catch { _ready = false; }
         }
 
+        // prism 回退：直接用 SAPI TTS
         try
         {
-            using var synth = new SpeechSynthesizer();
-            synth.SpeakAsync(text);
+            _synth ??= new System.Speech.Synthesis.SpeechSynthesizer();
+            _synth.SpeakAsync(text);
         }
         catch { }
     }
 
-    public void Silence() { Text = ""; }
+    public void Silence()
+    {
+        Text = "";
+        if (_ready && _backend != IntPtr.Zero)
+        {
+            try { Native.prism_backend_stop(_backend); }
+            catch { }
+        }
+    }
 
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
-            if (_backend != IntPtr.Zero) Native.prism_backend_free(_backend);
+            if (_backend != IntPtr.Zero)
+            {
+                Native.prism_backend_stop(_backend);
+                Native.prism_backend_free(_backend);
+            }
             if (_ctx != IntPtr.Zero) Native.prism_shutdown(_ctx);
+            _synth?.Dispose();
         }
         base.Dispose(disposing);
     }
@@ -102,21 +130,65 @@ internal sealed class LyricAnnouncer : Label
     private static class Native
     {
         private const string Dll = "prism.dll";
+
         [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
-        public static extern ulong prism_config_init();
+        public static extern PrismConfig prism_config_init();
+
         [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
-        public static extern IntPtr prism_init(ref ulong cfg);
+        public static extern IntPtr prism_init(ref PrismConfig cfg);
+
         [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
         public static extern void prism_shutdown(IntPtr ctx);
+
         [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
         public static extern ulong prism_registry_id(IntPtr ctx, byte[] name);
+
         [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
         public static extern IntPtr prism_registry_create(IntPtr ctx, ulong id);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
-        public static extern IntPtr prism_registry_create_best(IntPtr ctx);
+
         [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
         public static extern void prism_backend_free(IntPtr backend);
+
         [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
-        public static extern int prism_backend_speak(IntPtr backend, byte[] text, [MarshalAs(UnmanagedType.Bool)] bool interrupt);
+        public static extern PrismError prism_backend_initialize(IntPtr backend);
+
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+        public static extern PrismError prism_backend_speak(IntPtr backend, byte[] text, [MarshalAs(UnmanagedType.Bool)] bool interrupt);
+
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+        public static extern PrismError prism_backend_stop(IntPtr backend);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct PrismConfig
+    {
+        public byte version;
+    }
+
+    public enum PrismError : int
+    {
+        PRISM_OK = 0,
+        PRISM_ERROR_NOT_INITIALIZED = 1,
+        PRISM_ERROR_INVALID_PARAM = 2,
+        PRISM_ERROR_NOT_IMPLEMENTED = 3,
+        PRISM_ERROR_NO_VOICES = 4,
+        PRISM_ERROR_VOICE_NOT_FOUND = 5,
+        PRISM_ERROR_SPEAK_FAILURE = 6,
+        PRISM_ERROR_MEMORY_FAILURE = 7,
+        PRISM_ERROR_RANGE_OUT_OF_BOUNDS = 8,
+        PRISM_ERROR_INTERNAL = 9,
+        PRISM_ERROR_NOT_SPEAKING = 10,
+        PRISM_ERROR_NOT_PAUSED = 11,
+        PRISM_ERROR_ALREADY_PAUSED = 12,
+        PRISM_ERROR_INVALID_UTF8 = 13,
+        PRISM_ERROR_INVALID_OPERATION = 14,
+        PRISM_ERROR_ALREADY_INITIALIZED = 15,
+        PRISM_ERROR_BACKEND_NOT_AVAILABLE = 16,
+        PRISM_ERROR_UNKNOWN = 17,
+        PRISM_ERROR_INVALID_AUDIO_FORMAT = 18,
+        PRISM_ERROR_INTERNAL_BACKEND_LIMIT_EXCEEDED = 19,
+        PRISM_ERROR_BACKEND_ENTERED_UNDEFINED_STATE = 20,
     }
 }
+
+

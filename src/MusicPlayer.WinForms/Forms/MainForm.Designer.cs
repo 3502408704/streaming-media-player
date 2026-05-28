@@ -23,6 +23,7 @@ partial class MainForm
     private System.Windows.Forms.MenuItem menuPlayDownload;
     private System.Windows.Forms.MenuItem menuPlayCopyUrl;
     private System.Windows.Forms.MenuItem menuPlaySpeakLyric;
+    private System.Windows.Forms.MenuItem menuPlayLyricOffset;
 
     private System.Windows.Forms.MenuItem menuTools;
     private System.Windows.Forms.MenuItem menuToolsDlManager;
@@ -99,12 +100,13 @@ partial class MainForm
         menuPlayLyrics = new System.Windows.Forms.MenuItem(); menuPlayLyrics.Text = "歌词(&L)";
         menuPlayDownload = new System.Windows.Forms.MenuItem(); menuPlayDownload.Text = "下载(&D)";
         menuPlayCopyUrl = new System.Windows.Forms.MenuItem(); menuPlayCopyUrl.Text = "复制播放地址(&C)";
-        menuPlaySpeakLyric = new System.Windows.Forms.MenuItem(); menuPlaySpeakLyric.Text = "朗读歌词(&S)";
+        menuPlaySpeakLyric = new System.Windows.Forms.MenuItem(); menuPlaySpeakLyric.Text = "朗读歌词: 关(&S)"; menuPlaySpeakLyric.RadioCheck = true;
+        menuPlayLyricOffset = new System.Windows.Forms.MenuItem(); menuPlayLyricOffset.Text = "歌词偏移(&O)...";
 
         menuPlayback.MenuItems.AddRange(new System.Windows.Forms.MenuItem[] {
             menuPlayPlayPause, menuPlayStop, menuPlaySep1,
             menuPlayNext, menuPlayPrev, menuPlaySep2,
-            menuPlayLyrics, menuPlaySpeakLyric, menuPlayDownload
+            menuPlayLyrics, menuPlaySpeakLyric, menuPlayLyricOffset, menuPlayDownload
         });
 
         menuTools = new System.Windows.Forms.MenuItem(); menuTools.Text = "工具(&T)";
@@ -137,7 +139,7 @@ partial class MainForm
         ctxSep1 = new System.Windows.Forms.MenuItem(); ctxSep1.Text = "-";
         ctxLyrics = new System.Windows.Forms.MenuItem(); ctxLyrics.Text = "歌词(&L)";
         ctxCopyUrl = new System.Windows.Forms.MenuItem(); ctxCopyUrl.Text = "复制播放地址(&C)";
-        ctxSpeakLyric = new System.Windows.Forms.MenuItem(); ctxSpeakLyric.Text = "朗读歌词(&S)";
+        ctxSpeakLyric = new System.Windows.Forms.MenuItem(); ctxSpeakLyric.Text = "朗读歌词: 关(&S)"; ctxSpeakLyric.RadioCheck = true;
 
         ctxMenu.MenuItems.AddRange(new System.Windows.Forms.MenuItem[] {
             ctxPlay, ctxDownload, ctxSep1, ctxLyrics, ctxSpeakLyric, ctxCopyUrl
@@ -240,4 +242,8 @@ partial class MainForm
         });
     }
 }
+
+
+
+
 
