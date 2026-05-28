@@ -4,18 +4,9 @@ using MusicPlayer.WinForms.Abstractions;
 
 namespace MusicPlayer.WinForms.Services
 {
-    /// <summary>
-    /// 播放器服务 — 基于 NativeAudioEngine (NAudio + WASAPI 共享模式)。
-    /// 
-    /// 架构：
-    ///   PlayerService (业务逻辑层)
-    ///       └── NativeAudioEngine (NAudio → WASAPI → 声卡)
-    /// 
-    /// 和浏览器使用完全相同的 Windows 音频管道。
-    /// </summary>
     public sealed class PlayerService : IPlayerService
     {
-        private NativeAudioEngine? _engine;
+        private BassAudioEngine? _engine;
         private bool _disposed;
 
         public PlaybackState State => _engine?.State ?? PlaybackState.Stopped;
@@ -29,38 +20,61 @@ namespace MusicPlayer.WinForms.Services
         public event Action<string>? PlaybackFailed;
         public event Action<double>? Buffering;
 
+        public void ApplyAudioConfig(SettingsService settings) { }
+
         public void Initialize()
         {
-            _engine = new NativeAudioEngine();
-            _engine.StateChanged += s => StateChanged?.Invoke(s);
-            _engine.Buffering += p => Buffering?.Invoke(p);
-            _engine.EndReached += () => PlaybackEnded?.Invoke();
-            _engine.Error += e => PlaybackFailed?.Invoke(e);
+            if (_engine != null)
+            {
+                DetachEngineEvents();
+                try { _engine.Dispose(); } catch { }
+                _engine = null;
+            }
+
+            _engine = new BassAudioEngine();
+            _engine.StateChanged += OnEngineStateChanged;
+            _engine.EndReached += OnEngineEnd;
+            _engine.Error += OnEngineError;
+            _engine.Buffering += OnEngineBuffering;
             _engine.Initialize();
         }
 
+        private void DetachEngineEvents()
+        {
+            if (_engine == null) return;
+            _engine.StateChanged -= OnEngineStateChanged;
+            _engine.EndReached -= OnEngineEnd;
+            _engine.Error -= OnEngineError;
+            _engine.Buffering -= OnEngineBuffering;
+        }
+
+        private void OnEngineStateChanged(PlaybackState s) => StateChanged?.Invoke(s);
+        private void OnEngineEnd() => PlaybackEnded?.Invoke();
+        private void OnEngineError(string e) => PlaybackFailed?.Invoke(e);
+        private void OnEngineBuffering(double p) => Buffering?.Invoke(p);
+
         public async Task<bool> PlayAsync(string audioUrl, long songId)
         {
-            if (_engine == null) return false;
-            return await _engine.PlayAsync(audioUrl);
+            if (_engine == null)
+                throw new InvalidOperationException("PlayerService not initialized");
+            return await Task.Run(() => _engine.Play(audioUrl));
         }
 
         public void Pause() => _engine?.Pause();
         public void Resume() => _engine?.Resume();
-
-        public void Stop()
-        {
-            _engine?.Stop();
-        }
-
+        public void Stop() => _engine?.Stop();
         public void SeekTo(int seconds) => _engine?.SeekTo(seconds);
 
         public void Dispose()
         {
             if (_disposed) return;
             _disposed = true;
-            _engine?.Dispose();
-            _engine = null;
+            DetachEngineEvents();
+            if (_engine != null)
+            {
+                try { _engine.Dispose(); } catch { }
+                _engine = null;
+            }
         }
     }
 }
