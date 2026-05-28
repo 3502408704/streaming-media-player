@@ -12,8 +12,9 @@ namespace MusicPlayer.WinForms.Services
         private Abstractions.PlaybackState _state = Abstractions.PlaybackState.Stopped;
         private float _volumeLevel = 1.0f;
         private bool _initialized;
-                private bool _disposed;
+        private bool _disposed;
         private bool _asioEnabled;
+        private bool _asioMode;
         private string? _asioDriverName;
 
         public Abstractions.PlaybackState State
@@ -23,7 +24,7 @@ namespace MusicPlayer.WinForms.Services
         }
 
         public bool IsInitialized => _initialized;
-        public bool IsPlaying => _stream != 0 && Bass.ChannelIsActive(_stream) == BassPlayState.Playing;
+        public bool IsPlaying => _state == Abstractions.PlaybackState.Playing;
 
         public long PositionMs
         {
@@ -38,7 +39,7 @@ namespace MusicPlayer.WinForms.Services
         public int Volume
         {
             get => (int)(_volumeLevel * 100);
-            set { _volumeLevel = Math.Max(0, Math.Min(1.0f, value / 100.0f)); if (_stream != 0) Bass.ChannelSetAttribute(_stream, ChannelAttribute.Volume, _volumeLevel); }
+            set { _volumeLevel = Math.Max(0, Math.Min(1.0f, value / 100.0f)); }
         }
 
         public event Action<Abstractions.PlaybackState>? StateChanged;
@@ -64,25 +65,80 @@ namespace MusicPlayer.WinForms.Services
             Stop();
             State = Abstractions.PlaybackState.Buffering;
             Buffering?.Invoke(0);
-            _stream = Bass.CreateStream(uri, 0, BassFlags.AutoFree, null, IntPtr.Zero);
-            if (_stream == 0) { var err = Bass.LastError; State = Abstractions.PlaybackState.Stopped; Error?.Invoke($"BASS stream error: {err}"); return false; }
-            Bass.ChannelSetAttribute(_stream, ChannelAttribute.Volume, _volumeLevel);
-            Bass.ChannelSetSync(_stream, SyncFlags.End, 0, EndSyncProcedure, IntPtr.Zero);
-            if (!Bass.ChannelPlay(_stream, true)) { var err = Bass.LastError; Bass.StreamFree(_stream); _stream = 0; State = Abstractions.PlaybackState.Stopped; Error?.Invoke($"BASS play error: {err}"); return false; }
-                        // 如配置了 ASIO 驱动，链接 ASIO 输出
-            InitAsioForStream();
 
+            _asioMode = !string.IsNullOrEmpty(_asioDriverName);
+
+            if (_asioMode)
+            {
+                // === ASIO 模式：BASS 只解码 → 输出走 ASIO ===
+                _stream = Bass.CreateStream(uri, 0, BassFlags.Decode | BassFlags.AutoFree, null, IntPtr.Zero);
+                if (_stream == 0) { State = Abstractions.PlaybackState.Stopped; Error?.Invoke($"BASS stream error: {Bass.LastError}"); return false; }
+
+                if (!InitAsioForStream())
+                {
+                    Bass.StreamFree(_stream); _stream = 0;
+                    State = Abstractions.PlaybackState.Stopped;
+                    Error?.Invoke("ASIO init failed");
+                    return false;
+                }
+            }
+            else
+            {
+                // === WASAPI 模式：BASS 正常解码+播放 ===
+                _stream = Bass.CreateStream(uri, 0, BassFlags.AutoFree, null, IntPtr.Zero);
+                if (_stream == 0) { State = Abstractions.PlaybackState.Stopped; Error?.Invoke($"BASS stream error: {Bass.LastError}"); return false; }
+                // Bass.ChannelSetAttribute(_stream, ChannelAttribute.Volume, _volumeLevel);  // 硬件音量，不软件调
+                if (!Bass.ChannelPlay(_stream, true)) { Bass.StreamFree(_stream); _stream = 0; State = Abstractions.PlaybackState.Stopped; Error?.Invoke($"BASS play error: {Bass.LastError}"); return false; }
+            }
+
+            Bass.ChannelSetSync(_stream, SyncFlags.End, 0, EndSyncProcedure, IntPtr.Zero);
             State = Abstractions.PlaybackState.Playing;
             return true;
         }
 
-        private void EndSyncProcedure(int handle, int channel, int data, IntPtr user) { State = Abstractions.PlaybackState.Stopped; EndReached?.Invoke(); }
-
-        public void Pause() { if (_stream != 0 && Bass.ChannelIsActive(_stream) == BassPlayState.Playing) { Bass.ChannelPause(_stream); State = Abstractions.PlaybackState.Paused; } }
-        public void Resume() { if (_stream != 0 && Bass.ChannelIsActive(_stream) == BassPlayState.Paused) { Bass.ChannelPlay(_stream, false); State = Abstractions.PlaybackState.Playing; } }
-                public void Stop()
+        private bool InitAsioForStream()
         {
-            if (_asioEnabled) { try { BassAsio.Stop(); BassAsio.Free(); } catch { } _asioEnabled = false; }
+            if (_stream == 0 || string.IsNullOrEmpty(_asioDriverName)) return false;
+            try
+            {
+                for (int i = 0; i < BassAsio.DeviceCount; i++)
+                {
+                    var info = BassAsio.GetDeviceInfo(i);
+                    if (info.Name == _asioDriverName)
+                    {
+                        if (!BassAsio.Init(i, AsioInitFlags.Thread)) return false;
+                        if (!BassAsio.ChannelEnableBass(false, 0, _stream, true)) return false;
+                        if (!BassAsio.Start(0, 0)) return false;
+                        _asioEnabled = true;
+                        return true;
+                    }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private void EndSyncProcedure(int handle, int channel, int data, IntPtr user)
+        {
+            State = Abstractions.PlaybackState.Stopped;
+            EndReached?.Invoke();
+        }
+
+        public void Pause()
+        {
+            if (_asioMode && _asioEnabled) { BassAsio.Stop(); State = Abstractions.PlaybackState.Paused; }
+            else if (!_asioMode && _stream != 0 && Bass.ChannelIsActive(_stream) == BassPlayState.Playing) { Bass.ChannelPause(_stream); State = Abstractions.PlaybackState.Paused; }
+        }
+
+        public void Resume()
+        {
+            if (_asioMode && _asioEnabled && State == Abstractions.PlaybackState.Paused) { BassAsio.Start(0, 0); State = Abstractions.PlaybackState.Playing; }
+            else if (!_asioMode && _stream != 0 && Bass.ChannelIsActive(_stream) == BassPlayState.Paused) { Bass.ChannelPlay(_stream, false); State = Abstractions.PlaybackState.Playing; }
+        }
+
+        public void Stop()
+        {
+            if (_asioEnabled) { try { BassAsio.Stop(); BassAsio.Free(); } catch { } _asioEnabled = false; _asioMode = false; }
             if (_stream != 0) { Bass.StreamFree(_stream); _stream = 0; }
             State = Abstractions.PlaybackState.Stopped;
         }
@@ -107,35 +163,10 @@ namespace MusicPlayer.WinForms.Services
             catch { }
         }
 
-                        private void InitAsioForStream()
-        {
-            if (_stream == 0 || string.IsNullOrEmpty(_asioDriverName) || _asioEnabled) return;
-            try
-            {
-                for (int i = 0; i < BassAsio.DeviceCount; i++)
-                {
-                    var info = BassAsio.GetDeviceInfo(i);
-                    if (info.Name == _asioDriverName)
-                    {
-                        if (BassAsio.Init(i, AsioInitFlags.Thread))
-                        {
-                            // 链接 BASS 流到 ASIO 输出通道 0
-                            BassAsio.ChannelEnableBass(false, 0, _stream, true);
-                            // 启动 ASIO 处理
-                            BassAsio.Start(0, 0);
-                            _asioEnabled = true;
-                        }
-                        break;
-                    }
-                }
-            }
-            catch { }
-        }
-
         public void SetAsioDriver(string? driverName)
         {
             _asioDriverName = string.IsNullOrEmpty(driverName) ? null : driverName;
-        } // ASIO 初始化预留
+        }
 
         public void Dispose() { if (_disposed) return; _disposed = true; Stop(); if (_initialized) { Bass.Free(); _initialized = false; } }
     }
