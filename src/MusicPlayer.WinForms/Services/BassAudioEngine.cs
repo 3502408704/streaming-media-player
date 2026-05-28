@@ -2,6 +2,7 @@
 using ManagedBass;
 using ManagedBass.Asio;
 using BassPlayState = ManagedBass.PlaybackState;
+using System.IO;
 using MusicPlayer.WinForms.Abstractions;
 
 namespace MusicPlayer.WinForms.Services
@@ -16,7 +17,6 @@ namespace MusicPlayer.WinForms.Services
         private bool _asioEnabled;
         private bool _asioMode;
         private string? _asioDriverName;
-
         public Abstractions.PlaybackState State
         {
             get => _state;
@@ -59,13 +59,15 @@ namespace MusicPlayer.WinForms.Services
             _initialized = true;
         }
 
-        public bool Play(string uri)
+            public bool Play(string uri)
         {
+
             if (!_initialized) throw new InvalidOperationException("BassAudioEngine not initialized");
             Stop();
             State = Abstractions.PlaybackState.Buffering;
             Buffering?.Invoke(0);
 
+                        System.Diagnostics.Debug.WriteLine($"BASS Play: _asioDriverName='{_asioDriverName ?? "(null)"}'");
             _asioMode = !string.IsNullOrEmpty(_asioDriverName);
 
             if (_asioMode)
@@ -106,10 +108,14 @@ namespace MusicPlayer.WinForms.Services
                     var info = BassAsio.GetDeviceInfo(i);
                     if (info.Name == _asioDriverName)
                     {
-                        if (!BassAsio.Init(i, AsioInitFlags.Thread)) return false;
-                        if (!BassAsio.ChannelEnableBass(false, 0, _stream, true)) return false;
-                        if (!BassAsio.Start(0, 0)) return false;
-                        _asioEnabled = true;
+                                                    try { System.IO.File.AppendAllText("C:\\Users\\35024\\Documents\\流媒体播放。\\bass_debug.txt", $"  Init({i})... "); } catch { }
+                            if (!BassAsio.Init(i, AsioInitFlags.Thread)) { return false; }
+                                                    try { System.IO.File.AppendAllText("C:\\Users\\35024\\Documents\\流媒体播放。\\bass_debug.txt", $"ChannelEnableBass... "); } catch { }
+                            if (!BassAsio.ChannelEnableBass(false, 0, _stream, true)) { return false; }
+                                                    try { System.IO.File.AppendAllText("C:\\Users\\35024\\Documents\\流媒体播放。\\bass_debug.txt", $"Start... "); } catch { }
+                            if (!BassAsio.Start(0, 0)) { return false; }
+                                                    _asioEnabled = true;
+                            try { System.IO.File.AppendAllText("C:\\Users\\35024\\Documents\\流媒体播放。\\bass_debug.txt", $"OK: {info.Name}\n"); } catch { } 
                         return true;
                     }
                 }

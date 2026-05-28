@@ -56,6 +56,9 @@ public partial class MainForm : Form
         _player.PlaybackFailed += OnPlaybackFailed;
         _player.Initialize();
         _player.Volume = 100;
+        // 引擎初始化后应用音频输出配置（ASIO 驱动名等）
+        var psPlayer = (PlayerService)_player;
+        psPlayer.ApplyAudioConfig(_settings);
 
         LoadSources();
         WireEvents();
@@ -810,6 +813,7 @@ public partial class MainForm : Form
         form.ShowDialog(this);
     }
 }
+
 
 
 
