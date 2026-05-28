@@ -84,6 +84,7 @@ namespace MusicPlayer.WinForms.Services
                     _stream = Bass.CreateStream(tmp, 0L, 0L, BassFlags.Decode);
                     if (_stream == 0) { Log($"CreateStream FAILED: {Bass.LastError}"); State = Abstractions.PlaybackState.Stopped; Error?.Invoke($"BASS error: {Bass.LastError}"); return false; }
                     Log($"Stream OK: {_stream}");
+                    Bass.ChannelSetAttribute(_stream, ChannelAttribute.Volume, _volumeLevel);
 
                     Bass.ChannelSetSync(_stream, SyncFlags.End, 0, EndSyncProcedure, IntPtr.Zero);
 
@@ -106,6 +107,7 @@ namespace MusicPlayer.WinForms.Services
                 _stream = Bass.CreateStream(uri, 0, BassFlags.Default, null, IntPtr.Zero);
                 if (_stream == 0) { Log($"CreateStream FAILED: {Bass.LastError}"); State = Abstractions.PlaybackState.Stopped; Error?.Invoke($"BASS error: {Bass.LastError}"); return false; }
                 Log($"Stream OK: {_stream}");
+                    Bass.ChannelSetAttribute(_stream, ChannelAttribute.Volume, _volumeLevel);
                 Bass.ChannelSetSync(_stream, SyncFlags.End, 0, EndSyncProcedure, IntPtr.Zero);
                 if (!Bass.ChannelPlay(_stream, true)) { Log($"Play FAILED: {Bass.LastError}"); Bass.StreamFree(_stream); _stream = 0; State = Abstractions.PlaybackState.Stopped; Error?.Invoke($"BASS play error: {Bass.LastError}"); return false; }
                 }
