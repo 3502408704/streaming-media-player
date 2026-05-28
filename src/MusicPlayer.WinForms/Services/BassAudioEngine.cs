@@ -16,14 +16,7 @@ namespace MusicPlayer.WinForms.Services
         public Abstractions.PlaybackState State
         {
             get => _state;
-            private set
-            {
-                if (_state != value)
-                {
-                    _state = value;
-                    StateChanged?.Invoke(value);
-                }
-            }
+            private set { if (_state != value) { _state = value; StateChanged?.Invoke(value); } }
         }
 
         public bool IsInitialized => _initialized;
@@ -31,33 +24,18 @@ namespace MusicPlayer.WinForms.Services
 
         public long PositionMs
         {
-            get
-            {
-                if (_stream == 0) return 0;
-                long pos = Bass.ChannelGetPosition(_stream, PositionFlags.Bytes);
-                return (long)(Bass.ChannelBytes2Seconds(_stream, pos) * 1000);
-            }
+            get { if (_stream == 0) return 0; return (long)(Bass.ChannelBytes2Seconds(_stream, Bass.ChannelGetPosition(_stream, PositionFlags.Bytes)) * 1000); }
         }
 
         public long LengthMs
         {
-            get
-            {
-                if (_stream == 0) return 0;
-                long len = Bass.ChannelGetLength(_stream, PositionFlags.Bytes);
-                return (long)(Bass.ChannelBytes2Seconds(_stream, len) * 1000);
-            }
+            get { if (_stream == 0) return 0; return (long)(Bass.ChannelBytes2Seconds(_stream, Bass.ChannelGetLength(_stream, PositionFlags.Bytes)) * 1000); }
         }
 
         public int Volume
         {
             get => (int)(_volumeLevel * 100);
-            set
-            {
-                _volumeLevel = Math.Max(0, Math.Min(1.0f, value / 100.0f));
-                if (_stream != 0)
-                    Bass.ChannelSetAttribute(_stream, ChannelAttribute.Volume, _volumeLevel);
-            }
+            set { _volumeLevel = Math.Max(0, Math.Min(1.0f, value / 100.0f)); if (_stream != 0) Bass.ChannelSetAttribute(_stream, ChannelAttribute.Volume, _volumeLevel); }
         }
 
         public event Action<Abstractions.PlaybackState>? StateChanged;
@@ -83,85 +61,43 @@ namespace MusicPlayer.WinForms.Services
             Stop();
             State = Abstractions.PlaybackState.Buffering;
             Buffering?.Invoke(0);
-
             _stream = Bass.CreateStream(uri, 0, BassFlags.AutoFree, null, IntPtr.Zero);
-            if (_stream == 0)
-            {
-                var err = Bass.LastError;
-                State = Abstractions.PlaybackState.Stopped;
-                Error?.Invoke($"BASS stream error: {err}");
-                return false;
-            }
-
+            if (_stream == 0) { var err = Bass.LastError; State = Abstractions.PlaybackState.Stopped; Error?.Invoke($"BASS stream error: {err}"); return false; }
             Bass.ChannelSetAttribute(_stream, ChannelAttribute.Volume, _volumeLevel);
             Bass.ChannelSetSync(_stream, SyncFlags.End, 0, EndSyncProcedure, IntPtr.Zero);
-
-            if (!Bass.ChannelPlay(_stream, true))
-            {
-                var err = Bass.LastError;
-                Bass.StreamFree(_stream); _stream = 0;
-                State = Abstractions.PlaybackState.Stopped;
-                Error?.Invoke($"BASS play error: {err}");
-                return false;
-            }
-
+            if (!Bass.ChannelPlay(_stream, true)) { var err = Bass.LastError; Bass.StreamFree(_stream); _stream = 0; State = Abstractions.PlaybackState.Stopped; Error?.Invoke($"BASS play error: {err}"); return false; }
             State = Abstractions.PlaybackState.Playing;
             return true;
         }
 
-        private void EndSyncProcedure(int handle, int channel, int data, IntPtr user)
-        {
-            State = Abstractions.PlaybackState.Stopped;
-            EndReached?.Invoke();
-        }
+        private void EndSyncProcedure(int handle, int channel, int data, IntPtr user) { State = Abstractions.PlaybackState.Stopped; EndReached?.Invoke(); }
 
-        public void Pause()
-        {
-            if (_stream != 0 && Bass.ChannelIsActive(_stream) == BassPlayState.Playing)
-            { Bass.ChannelPause(_stream); State = Abstractions.PlaybackState.Paused; }
-        }
-
-        public void Resume()
-        {
-            if (_stream != 0 && Bass.ChannelIsActive(_stream) == BassPlayState.Paused)
-            { Bass.ChannelPlay(_stream, false); State = Abstractions.PlaybackState.Playing; }
-        }
-
-        public void Stop()
-        {
-            if (_stream != 0) { Bass.StreamFree(_stream); _stream = 0; }
-            State = Abstractions.PlaybackState.Stopped;
-        }
+        public void Pause() { if (_stream != 0 && Bass.ChannelIsActive(_stream) == BassPlayState.Playing) { Bass.ChannelPause(_stream); State = Abstractions.PlaybackState.Paused; } }
+        public void Resume() { if (_stream != 0 && Bass.ChannelIsActive(_stream) == BassPlayState.Paused) { Bass.ChannelPlay(_stream, false); State = Abstractions.PlaybackState.Playing; } }
+        public void Stop() { if (_stream != 0) { Bass.StreamFree(_stream); _stream = 0; } State = Abstractions.PlaybackState.Stopped; }
 
         public void SeekTo(int seconds)
         {
             if (_stream == 0) return;
-            System.Diagnostics.Debug.WriteLine($"BASS SeekTo({seconds})");
             try
             {
                 long len = Bass.ChannelGetLength(_stream, PositionFlags.Bytes);
                 long lenMs = LengthMs;
                 if (len > 0 && lenMs > 0)
                 {
-                    double ratio = (double)seconds * 1000 / lenMs;
-                    long target = (long)(len * Math.Max(0, Math.Min(1.0, ratio)));
+                    long target = (long)(len * Math.Max(0, Math.Min(1.0, (double)seconds * 1000 / lenMs)));
                     Bass.ChannelSetPosition(_stream, target, PositionFlags.Bytes);
                 }
                 else
                 {
-                    long target = Bass.ChannelSeconds2Bytes(_stream, seconds);
-                    Bass.ChannelSetPosition(_stream, target, PositionFlags.Bytes);
+                    Bass.ChannelSetPosition(_stream, Bass.ChannelSeconds2Bytes(_stream, seconds), PositionFlags.Bytes);
                 }
             }
             catch { }
         }
 
-        public void Dispose()
-        {
-            if (_disposed) return;
-            _disposed = true;
-            Stop();
-            if (_initialized) { Bass.Free(); _initialized = false; }
-        }
+        public void SetAsioDriver(string? driverName) { } // ASIO 初始化预留
+
+        public void Dispose() { if (_disposed) return; _disposed = true; Stop(); if (_initialized) { Bass.Free(); _initialized = false; } }
     }
 }

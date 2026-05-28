@@ -19,6 +19,13 @@ public class AppSettings
     
     [JsonPropertyName("volume")]
     public int Volume { get; set; } = 80;
+    
+    [JsonPropertyName("audioOutputDriver")]
+    public string AudioOutputDriver { get; set; } = "wasapi";
+    
+    [JsonPropertyName("asioDriverName")]
+    public string AsioDriverName { get; set; } = "";
 }
+
 
 

@@ -20,7 +20,11 @@ namespace MusicPlayer.WinForms.Services
         public event Action<string>? PlaybackFailed;
         public event Action<double>? Buffering;
 
-        public void ApplyAudioConfig(SettingsService settings) { }
+                public void ApplyAudioConfig(SettingsService settings)
+        {
+            if (_engine != null)
+                _engine.SetAsioDriver(settings.AudioOutputDriver == "asio" ? settings.AsioDriverName : null);
+        }
 
         public void Initialize()
         {
@@ -78,3 +82,4 @@ namespace MusicPlayer.WinForms.Services
         }
     }
 }
+

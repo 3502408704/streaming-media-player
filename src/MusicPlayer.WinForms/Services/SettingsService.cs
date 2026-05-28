@@ -42,6 +42,18 @@ public sealed class SettingsService : ISettingsService
         set => _settings.DefaultPlatform = value;
     }
     
+    public string AudioOutputDriver
+    {
+        get => _settings.AudioOutputDriver;
+        set => _settings.AudioOutputDriver = value;
+    }
+    
+    public string AsioDriverName
+    {
+        get => _settings.AsioDriverName;
+        set => _settings.AsioDriverName = value;
+    }
+    
     public IReadOnlyDictionary<string, Keys> ShortcutBindings 
     { 
         get 
